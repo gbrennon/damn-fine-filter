@@ -26,8 +26,5 @@
   },
   "forms": {
     "configureRules": "/internal/forms/configure-rules-submit"
-  },
-  "dev": {
-    "subreddit": "damn_fine_filter_dev"
   }
 }
