@@ -17,7 +17,7 @@ export class PostField {
       value !== PostField.BODY_VALUE &&
       value !== PostField.TITLE_AND_BODY_VALUE
     ) {
-      throw new InvalidRuleError('A rule requires a supported post field');
+      throw new InvalidRuleError('a supported post field is required');
     }
 
     const postField = Object.create(PostField.prototype) as PostField;

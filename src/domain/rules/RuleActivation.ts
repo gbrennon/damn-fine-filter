@@ -10,7 +10,7 @@ export class RuleActivation {
     enabledTriggers: readonly RuleTrigger[],
   ): RuleActivation {
     if (enabledTriggers.length === 0) {
-      throw new InvalidRuleError('A rule requires at least one trigger');
+      throw new InvalidRuleError('at least one trigger is required');
     }
 
     const activation = Object.create(RuleActivation.prototype) as RuleActivation;

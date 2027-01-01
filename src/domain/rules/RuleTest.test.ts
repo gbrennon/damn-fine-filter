@@ -2,11 +2,11 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { InvalidRuleError } from '../errors/InvalidRuleError.ts';
 import { MatchAction } from '../matches/MatchAction.ts';
-import { RuleIdentity } from './RuleIdentity.ts';
-import { RuleActivation } from './RuleActivation.ts';
 import { MatchResult } from '../matches/MatchResult.ts';
 import { PostField } from './PostField.ts';
 import { Rule } from './Rule.ts';
+import { RuleActivation } from './RuleActivation.ts';
+import { RuleIdentity } from './RuleIdentity.ts';
 import { RuleTrigger } from './RuleTrigger.ts';
 import type { PostContent } from '../posts/PostContent.ts';
 
@@ -20,6 +20,11 @@ const post: PostContent = {
 
 class RuleTest {
   public static registerTests(): void {
+    RuleTest.registerMatchingTests();
+    RuleTest.registerValidationTests();
+  }
+
+  private static registerMatchingTests(): void {
     void test('matches selected title content for an enabled trigger', () => {
       const rule = RuleTest.createRule();
 
@@ -53,7 +58,9 @@ class RuleTest {
 
       assert.equal(result?.matchedText, 'body');
     });
+  }
 
+  private static registerValidationTests(): void {
     void test('rejects an invalid regular expression', () => {
       assert.throws(
         () => RuleTest.createRule(true, RuleTrigger.NEW_POST, PostField.TITLE, '['),
@@ -66,6 +73,23 @@ class RuleTest {
         () => RuleTest.createRule(true, RuleTrigger.NEW_POST, PostField.TITLE, 'suspicious', []),
         InvalidRuleError,
       );
+    });
+
+    void test('adds the invalid rule base message to the validation detail', () => {
+      let error: InvalidRuleError | undefined;
+
+      try {
+        RuleTest.createRule(true, RuleTrigger.NEW_POST, PostField.TITLE, 'suspicious', []);
+      } catch (caught) {
+        if (caught instanceof InvalidRuleError) {
+          error = caught;
+        } else {
+          throw caught;
+        }
+      }
+
+      assert.ok(error);
+      assert.equal(error.message, 'Invalid rule: at least one match action is required');
     });
   }
 
