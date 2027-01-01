@@ -9,11 +9,11 @@ import { RuleIdentity } from './RuleIdentity.ts';
 import { RuleTrigger } from './RuleTrigger.ts';
 
 export class Rule {
-  private readonly identity!: RuleIdentity;
-  private readonly activation!: RuleActivation;
-  private readonly expression!: LanguageAwareExpression;
-  private readonly postField!: PostField;
-  private readonly matchActions!: readonly MatchAction[];
+  public readonly identity!: RuleIdentity;
+  public readonly activation!: RuleActivation;
+  public readonly expression!: LanguageAwareExpression;
+  public readonly postField!: PostField;
+  public readonly matchActions!: readonly MatchAction[];
 
   public static create(
     identity: RuleIdentity,

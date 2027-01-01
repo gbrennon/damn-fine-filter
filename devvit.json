@@ -6,7 +6,12 @@
     "entry": "index.cjs"
   },
   "permissions": {
-    "reddit": true
+    "reddit": true,
+    "redis": true
+  },
+  "triggers": {
+    "onPostSubmit": "/api/triggers/post-submit",
+    "onPostUpdate": "/api/triggers/post-update"
   },
   "dev": {
     "subreddit": "post_warden_dev"
