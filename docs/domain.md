@@ -36,6 +36,6 @@ Represents evaluation outcomes and moderator reactions:
 
 The domain owns validation, invariants, field selection, trigger compatibility, matching semantics, and the meaning of a reaction. It does not know how rules are stored, how Reddit is called, or how an HTTP request is shaped.
 
-[Architecture overview](architecture.md) · [Application layer](application.md)
+[Previous: Architecture overview](architecture.md) · [Documentation index](README.md) · [Next: Application layer](application.md)
 
 [Back to the README](../README.md)

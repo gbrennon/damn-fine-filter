@@ -22,6 +22,6 @@ Provides language detection and translation capabilities behind the application�
 
 Infrastructure owns platform details, persistence representation, provider integration, and external failure translation. It does not own the meaning of a rule or the sequence of the analysis workflow.
 
-[Application layer](application.md) · [Presentation layer](presentation.md)
+[Previous: Application layer](application.md) · [Documentation index](README.md) · [Next: Presentation layer](presentation.md)
 
 [Back to the README](../README.md)

@@ -36,6 +36,6 @@ Contains explicit port implementations used to exercise application behavior wit
 
 The application layer decides what must happen and in what order. Domain modules decide what a valid rule or match means; infrastructure decides how external capabilities work; presentation decides how users and platform events enter the use case.
 
-[Domain layer](domain.md) · [Infrastructure layer](infrastructure.md)
+[Previous: Domain layer](domain.md) · [Documentation index](README.md) · [Next: Infrastructure layer](infrastructure.md)
 
 [Back to the README](../README.md)

@@ -34,6 +34,6 @@ Receives Reddit lifecycle events and starts the corresponding application use ca
 
 Presentation owns transport concerns: routes, request decoding, response encoding, menu/form effects, and event entrypoints. It does not define rule invariants, orchestrate the analysis workflow, or implement Reddit/storage/language capabilities.
 
-[Infrastructure layer](infrastructure.md) · [Architecture overview](architecture.md)
+[Previous: Infrastructure layer](infrastructure.md) · [Documentation index](README.md) · [Back to: Architecture overview](architecture.md)
 
 [Back to the README](../README.md)

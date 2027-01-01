@@ -6,11 +6,12 @@ Damn Fine Filter is an open-source Reddit Devvit moderator app for detecting sus
 
 Read these documents in order:
 
-1. [Architecture overview](docs/architecture.md) — dependency direction and layer boundaries.
-2. [Domain layer](docs/domain.md) — rules, posts, matches, reactions, and domain errors.
-3. [Application layer](docs/application.md) — use cases, ports, DTOs, and test collaborators.
-4. [Infrastructure layer](docs/infrastructure.md) — Reddit, storage, and language capabilities.
-5. [Presentation layer](docs/presentation.md) — routes, events, menus, forms, and composition.
+1. [Documentation index](docs/README.md) — the ordered architecture reading path.
+2. [Architecture overview](docs/architecture.md) — dependency direction and layer boundaries.
+3. [Domain layer](docs/domain.md) — rules, posts, matches, reactions, and domain errors.
+4. [Application layer](docs/application.md) — use cases, ports, DTOs, and test collaborators.
+5. [Infrastructure layer](docs/infrastructure.md) — Reddit, storage, and language capabilities.
+6. [Presentation layer](docs/presentation.md) — routes, events, menus, forms, and composition.
 
 These documents describe what each module represents. They are intentionally independent of a particular UI or transport implementation.
 

@@ -26,4 +26,6 @@ flowchart LR
 
 A module belongs in the layer that owns its meaning, not the layer that happens to call it. A rule remains a domain concept even when a form edits it; a Reddit API client remains infrastructure even when a presentation route invokes it.
 
+[Documentation index](README.md) · [Next: Domain layer](domain.md)
+
 [Back to the README](../README.md)
