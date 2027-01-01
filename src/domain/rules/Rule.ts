@@ -1,7 +1,8 @@
 import { InvalidRuleError } from '../errors/InvalidRuleError.ts';
 import { MatchAction } from '../matches/MatchAction.ts';
 import { MatchResult } from '../matches/MatchResult.ts';
-import type { PostContent } from '../posts/PostContent.ts';
+import { PostContent } from '../posts/PostContent.ts';
+import { LanguageAwareExpression } from './LanguageAwareExpression.ts';
 import { PostField } from './PostField.ts';
 import { RuleActivation } from './RuleActivation.ts';
 import { RuleIdentity } from './RuleIdentity.ts';
@@ -17,12 +18,7 @@ export class Rule {
   public static create(
     identity: RuleIdentity,
     activation: RuleActivation,
-    expression: {
-      readonly expressionText: string;
-      readonly authoredLanguage: string;
-      readonly targetLanguage: string;
-      readonly shouldTranslateWhenLanguageDiffers: boolean;
-    },
+    expression: LanguageAwareExpression,
     postField: PostField,
     matchActions: readonly MatchAction[],
   ): Rule {
@@ -34,7 +30,7 @@ export class Rule {
     Object.assign(rule, {
       identity,
       activation,
-      regularExpression: Rule.createRegularExpression(expression.expressionText),
+      regularExpression: expression.regularExpression,
       postField,
       matchActions: [...matchActions],
     });
@@ -67,14 +63,6 @@ export class Rule {
     return this.activation.enabledTriggers.some((enabledTrigger) =>
       enabledTrigger.matchesTrigger(trigger),
     );
-  }
-
-  private static createRegularExpression(expressionText: string): RegExp {
-    try {
-      return new RegExp(expressionText, 'gi');
-    } catch {
-      throw InvalidRuleError.createForInvalidRegularExpression();
-    }
   }
 
   private selectPostFieldContent(post: PostContent): string {
