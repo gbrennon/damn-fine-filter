@@ -5,6 +5,10 @@ import { RuleTrigger } from './RuleTrigger.ts';
 
 class RuleTriggerTest {
   public static registerTests(): void {
+    void test('supports direct class construction', () => {
+      assert.ok(new RuleTrigger() instanceof RuleTrigger);
+    });
+
     void test('creates a supported trigger', () => {
       const trigger = RuleTrigger.create('new');
 
@@ -13,6 +17,15 @@ class RuleTriggerTest {
 
     void test('compares different trigger values as different', () => {
       assert.equal(RuleTrigger.NEW_POST.matchesTrigger(RuleTrigger.EDITED_POST), false);
+    });
+    void test('creates edited-post and manual-analysis triggers', () => {
+      const editedPost = RuleTrigger.create('edited');
+      const manualAnalysis = RuleTrigger.create('manual');
+
+      assert.equal(editedPost.value, 'edited');
+      assert.equal(manualAnalysis.value, 'manual');
+      assert.equal(editedPost.matchesTrigger(RuleTrigger.EDITED_POST), true);
+      assert.equal(manualAnalysis.matchesTrigger(RuleTrigger.MANUAL_ANALYSIS), true);
     });
 
     void test('rejects an unsupported trigger', () => {
