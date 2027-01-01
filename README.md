@@ -14,19 +14,11 @@ Moderators often need to identify recurring spam, scam, harassment, or policy-vi
 
 The app is designed to help moderators triage suspect content. It does not replace moderator judgment, and rules should be tested carefully before enabling destructive actions.
 
-## Configure rules
+## Configuration responsibility
 
-Moderators select **Configure Damn Fine Filter rules** from the subreddit menu and first choose the number of rules to define. The app then renders one native rule group per requested rule.
+Rule configuration represents the moderator policy for recognizing and reacting to suspect posts. The domain layer gives that policy its meaning; application services coordinate how it is used; infrastructure provides persistence and platform capabilities; presentation accepts configuration input from the outside world.
 
-Each rule group includes:
-
-- Identifier, display name, and expression or prediction text.
-- Authored and target languages plus translation behavior.
-- Title, body, or title-and-body post field.
-- Enabled state and new/edited/manual triggers.
-- A moderator-selected reaction: report, remove, lock, or flair, with reason/flair fields.
-
-The current PR focuses on rendering the dynamic native form. Rule persistence and analyzer behavior remain unchanged.
+The configuration surface may evolve independently of those responsibilities. A UI or transport format is not the definition of a rule.
 
 ## Runtime behavior
 
