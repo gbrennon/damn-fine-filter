@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { PostWardenPresentation } from './PostWardenPresentation.ts';
+import { DamnFineFilterPresentation } from './DamnFineFilterPresentation.ts';
 
-class PostWardenPresentationTest {
+class DamnFineFilterPresentationTest {
   public static registerTests(): void {
     void test('registers the health endpoint', async () => {
-      const presentation = new PostWardenPresentation();
+      const presentation = new DamnFineFilterPresentation();
 
       const response = await presentation.app.fetch(new Request('http://localhost/health'));
 
@@ -14,7 +14,7 @@ class PostWardenPresentationTest {
     });
 
     void test('registers Devvit internal menu endpoints', async () => {
-      const presentation = new PostWardenPresentation();
+      const presentation = new DamnFineFilterPresentation();
 
       const response = await presentation.app.fetch(
         new Request('http://localhost/internal/menu/configure-rules', {
@@ -29,4 +29,4 @@ class PostWardenPresentationTest {
   }
 }
 
-PostWardenPresentationTest.registerTests();
+DamnFineFilterPresentationTest.registerTests();
