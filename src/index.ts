@@ -1,3 +1,3 @@
-import { PostWardenPresentation } from './presentation/PostWardenPresentation.ts';
+import { DamnFineFilterPresentation } from './presentation/DamnFineFilterPresentation.ts';
 
-new PostWardenPresentation().start();
+new DamnFineFilterPresentation().start();

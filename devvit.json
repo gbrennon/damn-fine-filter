@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "damnfinefilter",
+  "name": "damn-fine-filter",
   "server": {
     "dir": "dist/server",
     "entry": "index.cjs"
@@ -16,7 +16,7 @@
   "menu": {
     "items": [
       {
-        "label": "Configure Post Warden rules",
+        "label": "Configure Damn Fine Filter rules",
         "description": "Create or replace suspect-post detection rules.",
         "location": "subreddit",
         "forUserType": "moderator",
@@ -28,6 +28,6 @@
     "configureRules": "/internal/forms/configure-rules-submit"
   },
   "dev": {
-    "subreddit": "post_warden_dev"
+    "subreddit": "damn_fine_filter_dev"
   }
 }

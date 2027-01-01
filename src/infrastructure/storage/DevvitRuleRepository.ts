@@ -8,7 +8,7 @@ import { RuleActivation } from '../../domain/rules/RuleActivation.ts';
 import { RuleIdentity } from '../../domain/rules/RuleIdentity.ts';
 import { RuleTrigger } from '../../domain/rules/RuleTrigger.ts';
 
-const keyFor = (subredditName: string): string => `post-warden:rules:${subredditName.toLowerCase()}`;
+const keyFor = (subredditName: string): string => `damn-fine-filter:rules:${subredditName.toLowerCase()}`;
 
 export type StoredRule = {
   identity: { identifier: string; displayName: string };

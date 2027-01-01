@@ -7,7 +7,7 @@ import { menu } from './routes/menu.ts';
 import { rules } from './routes/rules.ts';
 import { triggers } from './routes/triggers.ts';
 
-export class PostWardenPresentation {
+export class DamnFineFilterPresentation {
   public readonly app: Hono;
 
   public constructor() {

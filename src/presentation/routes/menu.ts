@@ -9,7 +9,7 @@ menu.post('/configure-rules', async (context) => {
     showForm: {
       name: 'configureRules',
       form: {
-        title: 'Configure Post Warden rules',
+        title: 'Configure Damn Fine Filter rules',
         acceptLabel: 'Save rules',
         cancelLabel: 'Cancel',
         fields: [
