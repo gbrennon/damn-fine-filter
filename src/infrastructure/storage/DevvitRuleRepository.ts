@@ -67,14 +67,6 @@ export class DevvitRuleRepository extends RuleRepositoryPort {
     await redis.set(keyFor(subredditName), JSON.stringify(rules));
   }
 
-  public async deleteStoredRule(subredditName: string, identifier: string): Promise<void> {
-    const rules = await this.readStoredRules(subredditName);
-    await this.saveStoredRules(
-      subredditName,
-      rules.filter((rule) => rule.identity.identifier !== identifier),
-    );
-  }
-
   private static toDomainRule(stored: StoredRule): Rule {
     const actions = stored.matchActions.map((action) => {
       if (action.type === 'report') return MatchAction.createReportAction(action.config.reason ?? '');

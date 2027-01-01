@@ -18,12 +18,6 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/client/**/*.{ts,tsx,mjs,cjs,js}'],
-    languageOptions: {
-      globals: { ...globals.browser, ...globals.node },
-    },
-  },
-  {
     files: ['**/*.{js,mjs,cjs,ts,tsx}'],
     rules: {
       '@typescript-eslint/no-floating-promises': 'error',

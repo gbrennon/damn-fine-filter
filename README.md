@@ -16,14 +16,17 @@ The app is designed to help moderators triage suspect content. It does not repla
 
 ## Configure rules
 
-Moderators can choose **Configure Damn Fine Filter rules** from the subreddit menu. The app opens a custom post editor where they can:
+Moderators select **Configure Damn Fine Filter rules** from the subreddit menu and first choose the number of rules to define. The app then renders one native rule group per requested rule.
 
-- Add or remove rules.
-- Configure identifiers, expressions, languages, post fields, enabled triggers, and enabled state.
-- Add or remove report, remove, lock, and flair actions.
-- Save the complete rule set to the current subreddit.
+Each rule group includes:
 
-The editor intentionally keeps the first release dynamic and simple: rules and actions are edited in the custom post, while the server persists the complete `StoredRule[]` array in Redis. Access is restricted to subreddit moderators, and each request is scoped to the current subreddit context.
+- Identifier, display name, and expression or prediction text.
+- Authored and target languages plus translation behavior.
+- Title, body, or title-and-body post field.
+- Enabled state and new/edited/manual triggers.
+- A moderator-selected reaction: report, remove, lock, or flair, with reason/flair fields.
+
+The current PR focuses on rendering the dynamic native form. Rule persistence and analyzer behavior remain unchanged.
 
 ## Runtime behavior
 

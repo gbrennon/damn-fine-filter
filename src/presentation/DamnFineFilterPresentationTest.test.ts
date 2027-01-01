@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { DamnFineFilterPresentation } from './DamnFineFilterPresentation.ts';
-import { createMenu } from './routes/menu.ts';
 
 class DamnFineFilterPresentationTest {
   public static registerTests(): void {
@@ -14,12 +13,11 @@ class DamnFineFilterPresentationTest {
       assert.deepEqual(await response.json(), { status: 'ok' });
     });
 
-    void test('navigates to the custom rules editor post from the menu', async () => {
-      const expectedPost = { id: 'post-1' };
-      const menu = createMenu(async () => expectedPost as never);
+    void test('renders the native rule-count form from the moderator menu', async () => {
+      const presentation = new DamnFineFilterPresentation();
 
-      const response = await menu.fetch(
-        new Request('http://localhost/configure-rules', {
+      const response = await presentation.app.fetch(
+        new Request('http://localhost/internal/menu/configure-rules', {
           method: 'POST',
           body: '{}',
           headers: { 'content-type': 'application/json' },
@@ -27,7 +25,26 @@ class DamnFineFilterPresentationTest {
       );
 
       assert.equal(response.status, 200);
-      assert.deepEqual(await response.json(), { navigateTo: expectedPost });
+      assert.deepEqual(await response.json(), {
+        showForm: {
+          name: 'configureRuleCount',
+          form: {
+            title: 'Configure Damn Fine Filter rules',
+            description: 'Choose how many rules to define. The next form will render that many rule groups.',
+            acceptLabel: 'Continue',
+            cancelLabel: 'Cancel',
+            fields: [
+              {
+                name: 'ruleCount',
+                label: 'Number of rules',
+                type: 'number',
+                required: true,
+                helpText: 'Choose a whole number from 0 to 20.',
+              },
+            ],
+          },
+        },
+      });
     });
   }
 }

@@ -1,25 +1,36 @@
-import { reddit } from '@devvit/web/server';
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import type { MenuItemRequest, UiResponse } from '@devvit/web/shared';
 
-type CreateCustomPost = () => Promise<NonNullable<UiResponse['navigateTo']>>;
+export class ConfigureRulesMenu {
+  public static createRouter(): Hono {
+    const router = new Hono();
+    router.post('/configure-rules', ConfigureRulesMenu.handleConfigureRules);
+    return router;
+  }
 
-const createCustomPost = async (): Promise<NonNullable<UiResponse['navigateTo']>> =>
-  reddit.submitCustomPost({
-    title: 'Configure Damn Fine Filter rules',
-    entry: 'default',
-  });
-
-export const createMenu = (submitPost: CreateCustomPost = createCustomPost): Hono => {
-  const menu = new Hono();
-
-  menu.post('/configure-rules', async (context) => {
+  private static async handleConfigureRules(context: Context): Promise<Response> {
     await context.req.json<MenuItemRequest>();
-    const post = await submitPost();
-    return context.json<UiResponse>({ navigateTo: post });
-  });
+    return context.json<UiResponse>({
+      showForm: {
+        name: 'configureRuleCount',
+        form: {
+          title: 'Configure Damn Fine Filter rules',
+          description: 'Choose how many rules to define. The next form will render that many rule groups.',
+          acceptLabel: 'Continue',
+          cancelLabel: 'Cancel',
+          fields: [
+            {
+              name: 'ruleCount',
+              label: 'Number of rules',
+              type: 'number',
+              required: true,
+              helpText: 'Choose a whole number from 0 to 20.',
+            },
+          ],
+        },
+      },
+    });
+  }
+}
 
-  return menu;
-};
-
-export const menu = createMenu();
+export const menu = ConfigureRulesMenu.createRouter();
