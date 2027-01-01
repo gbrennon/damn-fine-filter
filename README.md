@@ -37,14 +37,62 @@ The current PR focuses on rendering the dynamic native form. Rule persistence an
 
 ## Architecture
 
-The code is organized as:
+The source tree is organized by semantic ownership. The dependency direction points inward toward the domain model:
 
-- `src/domain`: validated rule concepts and matching behavior.
-- `src/application`: use cases, DTOs, and inbound/outbound ports.
-- `src/infrastructure`: Devvit Reddit, Redis, language, and action adapters.
-- `src/presentation`: Hono routes and Devvit endpoint composition.
+```mermaid
+flowchart LR
+  presentation[Presentation<br/>external entrypoints] --> application[Application<br/>use cases and ports]
+  application --> domain[Domain<br/>problem-space concepts]
+  infrastructure[Infrastructure<br/>platform adapters] --> application
+  presentation --> infrastructure
+```
 
-`src/index.ts` is only the application entrypoint; it delegates HTTP setup to `DamnFineFilterPresentation`.
+### Domain layer — problem-space meaning
+
+`src/domain/` defines the concepts and rules that make sense without Reddit, Devvit, HTTP, Redis, or a concrete language provider.
+
+- `errors/` — domain failures that explain why a rule or operation is invalid.
+- `posts/` — the content and identity of a post being evaluated.
+- `rules/` — detection policy: rule identity, activation, triggers, expressions, language policy, and inspected post fields.
+- `matches/` — the result of evaluating a rule and the moderator reaction associated with a match.
+
+The domain layer owns invariants and matching semantics. It is the vocabulary of the product, not a storage or transport format.
+
+### Application layer — use-case coordination
+
+`src/application/` coordinates domain concepts to fulfill application-level requests.
+
+- `ports/` — the capabilities the use cases require from the outside world, such as reading posts and rules, detecting or translating language, and executing moderator reactions.
+- `dtos/` — stable input and output shapes for application requests and responses.
+- `services/` — use-case workflows that read through ports, evaluate domain rules, and coordinate resulting actions.
+- `testing/` — explicit port implementations used to exercise application behavior without external services.
+
+The application layer decides **what** work must happen and in what order. It does not decide **how** Reddit, persistence, or language services provide those capabilities.
+
+### Infrastructure layer — outside-world capabilities
+
+`src/infrastructure/` gives the application ports concrete capabilities for this deployment.
+
+- `reddit/` — reads Reddit posts and performs moderator reactions through Devvit.
+- `storage/` — persists and reconstructs configured rules using the app's storage service.
+- `language/` — supplies language detection and translation adapters.
+
+Infrastructure is where platform APIs, persistence mechanisms, and provider-specific behavior are translated into the application ports.
+
+### Presentation layer — user and platform entrypoints
+
+`src/presentation/` exposes the application to users and platform events.
+
+- `DamnFineFilterPresentation.ts` — composes the HTTP surface and connects entrypoints to application and infrastructure collaborators.
+- `routes/analyze.ts` — accepts a direct analysis request.
+- `routes/forms.ts` — presents moderator rule-configuration input.
+- `routes/menu.ts` — exposes moderator menu actions.
+- `routes/rules.ts` — exposes rule-configuration requests.
+- `routes/triggers.ts` — receives Reddit lifecycle events and starts the corresponding use case.
+
+Presentation translates external requests into application inputs and translates application outcomes back into platform responses. It is the delivery boundary, not the owner of rule meaning.
+
+`src/index.ts` is the process entrypoint; it starts the presentation layer.
 
 ## Visual identity
 
