@@ -27,7 +27,7 @@ export const newAction = (type: StoredAction['type'] = 'report'): StoredAction =
 
 export const newRule = (index: number): StoredRule => ({
   identity: { identifier: `rule-${index + 1}`, displayName: `Rule ${index + 1}` },
-  activation: { isEnabled: true, enabledTriggers: ['post-submit'] },
+  activation: { isEnabled: true, enabledTriggers: ['new'] },
   expression: {
     expressionText: '',
     authoredLanguage: 'en',

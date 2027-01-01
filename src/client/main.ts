@@ -60,14 +60,15 @@ const renderRule = (rule: StoredRule, ruleIndex: number): string => `
       <label>Post field<select data-path="rules.${ruleIndex}.postField">
         <option value="title"${selected(rule.postField, 'title')}>Title</option>
         <option value="body"${selected(rule.postField, 'body')}>Body</option>
+        <option value="title-and-body"${selected(rule.postField, 'title-and-body')}>Title and body</option>
       </select></label>
       <label class="checkbox"><input type="checkbox" data-path="rules.${ruleIndex}.activation.isEnabled"${checked(rule.activation.isEnabled)} /> Enabled</label>
       <label class="checkbox"><input type="checkbox" data-path="rules.${ruleIndex}.expression.shouldTranslateWhenLanguageDiffers"${checked(rule.expression.shouldTranslateWhenLanguageDiffers)} /> Translate language differences</label>
     </div>
     <fieldset>
       <legend>Triggers</legend>
-      <label class="checkbox"><input type="checkbox" data-trigger="${ruleIndex}:post-submit"${checked(rule.activation.enabledTriggers.includes('post-submit'))} /> New posts</label>
-      <label class="checkbox"><input type="checkbox" data-trigger="${ruleIndex}:post-update"${checked(rule.activation.enabledTriggers.includes('post-update'))} /> Edited posts</label>
+      <label class="checkbox"><input type="checkbox" data-trigger="${ruleIndex}:new"${checked(rule.activation.enabledTriggers.includes('new'))} /> New posts</label>
+      <label class="checkbox"><input type="checkbox" data-trigger="${ruleIndex}:edited"${checked(rule.activation.enabledTriggers.includes('edited'))} /> Edited posts</label>
     </fieldset>
     <fieldset>
       <legend>Actions</legend>

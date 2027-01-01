@@ -41,6 +41,17 @@ void test('does not reuse generated identifiers after a rule is removed', () => 
   assert.equal(state.rules[1]?.identity.identifier, 'rule-3');
 });
 
+void test('preserves domain trigger and post-field values while loading and saving', () => {
+  const source = newRule(0);
+  source.activation.enabledTriggers = ['edited'];
+  source.postField = 'title-and-body';
+
+  const saved = serializedRules(createEditorState([source]))[0];
+
+  assert.equal(saved?.activation.enabledTriggers[0], 'edited');
+  assert.equal(saved?.postField, 'title-and-body');
+});
+
 void test('serializes a copy of the current editor state', () => {
   const state = createEditorState([newRule(0)]);
   state.rules[0]!.identity.identifier = 'updated';
