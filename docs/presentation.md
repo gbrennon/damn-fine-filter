@@ -14,17 +14,13 @@ Source: `src/presentation/`
 
 Accepts a direct analysis request and presents the application response to the caller.
 
-### `routes/forms.ts`
-
-Represents moderator rule-configuration input and the form-facing response contract.
-
-### `routes/menu.ts`
-
-Represents moderator menu actions that initiate app behavior from Reddit’s moderator interface.
-
 ### `routes/rules.ts`
 
 Represents rule-configuration requests at the HTTP boundary.
+
+### `routes/settings.ts`
+
+Validates the JSON rule-array value submitted through Devvit Installation Settings.
 
 ### `routes/triggers.ts`
 
@@ -32,7 +28,7 @@ Receives Reddit lifecycle events and starts the corresponding application use ca
 
 ## Ownership boundary
 
-Presentation owns transport concerns: routes, request decoding, response encoding, menu/form effects, and event entrypoints. It does not define rule invariants, orchestrate the analysis workflow, or implement Reddit/storage/language capabilities.
+Presentation owns transport concerns: routes, request decoding, response encoding, settings validation, and event entrypoints. It does not define rule invariants, orchestrate the analysis workflow, or implement Reddit/storage/language capabilities.
 
 [Previous: Infrastructure layer](infrastructure.md) · [Documentation index](README.md) · [Back to: Architecture overview](architecture.md)
 

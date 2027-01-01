@@ -9,24 +9,20 @@
     "reddit": true,
     "redis": true
   },
+  "settings": {
+    "subreddit": {
+      "rulesJson": {
+        "type": "string",
+        "label": "Damn Fine Filter rules (JSON)",
+        "defaultValue": "[]",
+        "helpText": "Enter the StoredRule[] JSON configuration. Changes to this setting are scoped to the installed subreddit.",
+        "validationEndpoint": "/internal/settings/validate-rules"
+      }
+    }
+  },
   "triggers": {
     "onPostSubmit": "/internal/triggers/post-submit",
     "onPostUpdate": "/internal/triggers/post-update"
-  },
-  "menu": {
-    "items": [
-      {
-        "label": "Configure Damn Fine Filter rules",
-        "description": "Create or replace suspect-post detection rules.",
-        "location": "subreddit",
-        "forUserType": "moderator",
-        "endpoint": "/internal/menu/configure-rules"
-      }
-    ]
-  },
-  "forms": {
-    "configureRuleCount": "/internal/forms/configure-rule-count",
-    "configureRules": "/internal/forms/configure-rules-submit"
   },
   "dev": {
     "subreddit": "damn_fine_filter_dev"
