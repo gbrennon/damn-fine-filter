@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#FF0000"/>
+  <!-- Canonical Black Lodge chevron, reused in both banners. -->
+  <path d="M0 0H96L256 320L416 0H512L256 512Z" fill="#111111"/>
+  <path d="M80 0H128L256 256L384 0H432L256 448Z" fill="#F3E9D2"/>
+  <rect x="16" y="16" width="480" height="480" fill="none" stroke="#111111" stroke-width="12"/>
+</svg>
