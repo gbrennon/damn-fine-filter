@@ -30,5 +30,8 @@ export class PostWardenPresentation {
     this.app.route('/api/triggers', triggers);
     this.app.route('/api/menu', menu);
     this.app.route('/api/forms', forms);
+    this.app.route('/internal/triggers', triggers);
+    this.app.route('/internal/menu', menu);
+    this.app.route('/internal/forms', forms);
   }
 }
