@@ -70,6 +70,27 @@ The code is organized as:
 
 `src/index.ts` is only the application entrypoint; it delegates HTTP setup to `DamnFineFilterPresentation`.
 
+## Visual identity
+
+Damn Fine Filter uses a Black Lodge-inspired visual identity: a dominant `#FF0000` field with high-contrast black chevrons and warm cream accents. The geometric pattern references the zigzag floor motif without reproducing characters, logos, or text.
+
+Brand assets are in `assets/brand/`:
+
+- `damn-fine-filter-icon-512.png` — 512×512 community icon master.
+- `damn-fine-filter-banner-desktop-1072x128.png` — Reddit desktop banner size.
+- `damn-fine-filter-banner-mobile-1080x128.png` — Reddit mobile banner size.
+- Matching SVG source files are included for future resizing and edits.
+
+Use the PNG files when uploading to Reddit. Keep the icon centered because Reddit may display it as a circle, and keep important banner pattern details away from the edges because banners are cropped differently across clients.
+
+Palette:
+
+| Token | Value | Usage |
+| --- | --- | --- |
+| Lodge red | `#FF0000` | Primary background |
+| Pattern black | `#111111` | Main geometric pattern |
+| Warm cream | `#F3E9D2` | Pattern highlights |
+
 ## Development
 
 ```bash
