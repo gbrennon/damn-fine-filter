@@ -16,41 +16,17 @@ The app is designed to help moderators triage suspect content. It does not repla
 
 ## Configure rules
 
-Use the **Configure Damn Fine Filter rules** subreddit menu item and paste a JSON array. Example:
+Moderators select **Configure Damn Fine Filter rules** from the subreddit menu and first choose the number of rules to define. The app then renders one native rule group per requested rule.
 
-```json
-[
-  {
-    "identity": {
-      "identifier": "suspect-link",
-      "displayName": "Suspect link phrase"
-    },
-    "activation": {
-      "isEnabled": true,
-      "enabledTriggers": ["new", "edited"]
-    },
-    "expression": {
-      "expressionText": "buy now|limited offer",
-      "authoredLanguage": "en",
-      "targetLanguage": "en",
-      "shouldTranslateWhenLanguageDiffers": false
-    },
-    "postField": "title-and-body",
-    "matchActions": [
-      {
-        "type": "report",
-        "config": { "reason": "Possible spam" }
-      },
-      {
-        "type": "remove",
-        "config": { "reason": "Possible spam" }
-      }
-    ]
-  }
-]
-```
+Each rule group includes:
 
-Supported triggers are `new`, `edited`, and `manual`. Supported post fields are `title`, `body`, and `title-and-body`. Actions are `report`, `remove`, `lock`, and `flair`.
+- Identifier, display name, and expression or prediction text.
+- Authored and target languages plus translation behavior.
+- Title, body, or title-and-body post field.
+- Enabled state and new/edited/manual triggers.
+- A moderator-selected reaction: report, remove, lock, or flair, with reason/flair fields.
+
+The current PR focuses on rendering the dynamic native form. Rule persistence and analyzer behavior remain unchanged.
 
 ## Runtime behavior
 
