@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { context } from '@devvit/web/server';
 import type { UiResponse } from '@devvit/web/shared';
-import { DevvitRuleRepository, type StoredRule } from '../infrastructure/storage/DevvitRuleRepository.ts';
+import { DevvitRuleRepository, type StoredRule } from '../../infrastructure/storage/DevvitRuleRepository.ts';
 
 export const forms = new Hono();
 const repository = new DevvitRuleRepository();
