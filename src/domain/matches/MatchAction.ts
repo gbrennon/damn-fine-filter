@@ -1,12 +1,26 @@
-export const ACTION_TYPES = {
-  REPORT: 'report',
-  FLAIR: 'flair',
-  REMOVE: 'remove',
-  LOCK: 'lock',
-} as const;
+export class MatchAction {
+  public readonly type!: string;
+  public readonly config!: Readonly<Record<string, string>>;
 
-export type MatchAction =
-  | { readonly type: typeof ACTION_TYPES.REPORT; readonly config: { readonly reason: string } }
-  | { readonly type: typeof ACTION_TYPES.FLAIR; readonly config: { readonly flairId: string } }
-  | { readonly type: typeof ACTION_TYPES.REMOVE; readonly config: { readonly reason: string } }
-  | { readonly type: typeof ACTION_TYPES.LOCK; readonly config: { readonly reason: string } };
+  public static createReportAction(reason: string): MatchAction {
+    return MatchAction.createAction('report', { reason });
+  }
+
+  public static createFlairAction(flairId: string): MatchAction {
+    return MatchAction.createAction('flair', { flairId });
+  }
+
+  public static createRemoveAction(reason: string): MatchAction {
+    return MatchAction.createAction('remove', { reason });
+  }
+
+  public static createLockAction(reason: string): MatchAction {
+    return MatchAction.createAction('lock', { reason });
+  }
+
+  private static createAction(type: string, config: Readonly<Record<string, string>>): MatchAction {
+    const action = Object.create(MatchAction.prototype) as MatchAction;
+    Object.assign(action, { type, config });
+    return action;
+  }
+}
