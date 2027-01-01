@@ -17,7 +17,7 @@ export class RuleTrigger {
       value !== RuleTrigger.EDITED_POST_VALUE &&
       value !== RuleTrigger.MANUAL_ANALYSIS_VALUE
     ) {
-      throw new InvalidRuleError('a supported trigger is required');
+      throw InvalidRuleError.createForUnsupportedTrigger();
     }
 
     const trigger = Object.create(RuleTrigger.prototype) as RuleTrigger;

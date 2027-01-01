@@ -27,7 +27,7 @@ export class Rule {
     matchActions: readonly MatchAction[],
   ): Rule {
     if (matchActions.length === 0) {
-      throw new InvalidRuleError('at least one match action is required');
+      throw InvalidRuleError.createForMissingMatchAction();
     }
 
     const rule = Object.create(Rule.prototype) as Rule;
@@ -73,7 +73,7 @@ export class Rule {
     try {
       return new RegExp(expressionText, 'gi');
     } catch {
-      throw new InvalidRuleError('the regular expression is invalid');
+      throw InvalidRuleError.createForInvalidRegularExpression();
     }
   }
 

@@ -75,20 +75,9 @@ class RuleTest {
       );
     });
 
-    void test('adds the invalid rule base message to the validation detail', () => {
-      let error: InvalidRuleError | undefined;
+    void test('creates a missing action error with its internal message', () => {
+      const error = InvalidRuleError.createForMissingMatchAction();
 
-      try {
-        RuleTest.createRule(true, RuleTrigger.NEW_POST, PostField.TITLE, 'suspicious', []);
-      } catch (caught) {
-        if (caught instanceof InvalidRuleError) {
-          error = caught;
-        } else {
-          throw caught;
-        }
-      }
-
-      assert.ok(error);
       assert.equal(error.message, 'Invalid rule: at least one match action is required');
     });
   }
