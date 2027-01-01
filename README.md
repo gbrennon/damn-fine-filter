@@ -16,17 +16,9 @@ The app is designed to help moderators triage suspect content. It does not repla
 
 ## Configure rules
 
-Moderators select **Configure Damn Fine Filter rules** from the subreddit menu and first choose the number of rules to define. The app then renders one native rule group per requested rule.
+Moderators configure the app from the installed app's **Installation Settings** page. The `Damn Fine Filter rules (JSON)` subreddit setting accepts a JSON array of rule definitions and validates that the value is a JSON array before saving.
 
-Each rule group includes:
-
-- Identifier, display name, and expression or prediction text.
-- Authored and target languages plus translation behavior.
-- Title, body, or title-and-body post field.
-- Enabled state and new/edited/manual triggers.
-- A moderator-selected reaction: report, remove, lock, or flair, with reason/flair fields.
-
-The current PR focuses on rendering the dynamic native form. Rule persistence and analyzer behavior remain unchanged.
+The setting is intentionally the only change in this PR. Rule persistence and analyzer behavior remain unchanged; the settings form is the configuration surface for the follow-up runtime integration.
 
 ## Runtime behavior
 
