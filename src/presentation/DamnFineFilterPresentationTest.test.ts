@@ -13,7 +13,7 @@ class DamnFineFilterPresentationTest {
       assert.deepEqual(await response.json(), { status: 'ok' });
     });
 
-    void test('registers Devvit internal menu endpoints', async () => {
+    void test('renders the native rule-count form from the moderator menu', async () => {
       const presentation = new DamnFineFilterPresentation();
 
       const response = await presentation.app.fetch(
@@ -25,6 +25,26 @@ class DamnFineFilterPresentationTest {
       );
 
       assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), {
+        showForm: {
+          name: 'configureRuleCount',
+          form: {
+            title: 'Configure Damn Fine Filter rules',
+            description: 'Choose how many rules to define. The next form will render that many rule groups.',
+            acceptLabel: 'Continue',
+            cancelLabel: 'Cancel',
+            fields: [
+              {
+                name: 'ruleCount',
+                label: 'Number of rules',
+                type: 'number',
+                required: true,
+                helpText: 'Choose a whole number from 0 to 20.',
+              },
+            ],
+          },
+        },
+      });
     });
   }
 }

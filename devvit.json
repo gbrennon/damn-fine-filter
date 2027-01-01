@@ -25,6 +25,7 @@
     ]
   },
   "forms": {
+    "configureRuleCount": "/internal/forms/configure-rule-count",
     "configureRules": "/internal/forms/configure-rules-submit"
   },
   "dev": {
