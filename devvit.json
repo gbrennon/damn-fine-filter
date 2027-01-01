@@ -1,6 +1,15 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
   "name": "damn-fine-filter",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "index.html",
+        "height": "tall"
+      }
+    }
+  },
   "server": {
     "dir": "dist/server",
     "entry": "index.cjs"
@@ -23,9 +32,6 @@
         "endpoint": "/internal/menu/configure-rules"
       }
     ]
-  },
-  "forms": {
-    "configureRules": "/internal/forms/configure-rules-submit"
   },
   "dev": {
     "subreddit": "damn_fine_filter_dev"

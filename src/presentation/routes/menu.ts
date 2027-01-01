@@ -1,27 +1,25 @@
+import { reddit } from '@devvit/web/server';
 import { Hono } from 'hono';
 import type { MenuItemRequest, UiResponse } from '@devvit/web/shared';
 
-export const menu = new Hono();
+type CreateCustomPost = () => Promise<NonNullable<UiResponse['navigateTo']>>;
 
-menu.post('/configure-rules', async (context) => {
-  await context.req.json<MenuItemRequest>();
-  return context.json<UiResponse>({
-    showForm: {
-      name: 'configureRules',
-      form: {
-        title: 'Configure Damn Fine Filter rules',
-        acceptLabel: 'Save rules',
-        cancelLabel: 'Cancel',
-        fields: [
-          {
-            name: 'rulesJson',
-            label: 'Rules JSON',
-            type: 'paragraph',
-            required: true,
-            helpText: 'Paste a JSON array of rule definitions. See the app README for the schema.',
-          },
-        ],
-      },
-    },
+const createCustomPost = async (): Promise<NonNullable<UiResponse['navigateTo']>> =>
+  reddit.submitCustomPost({
+    title: 'Configure Damn Fine Filter rules',
+    entry: 'default',
   });
-});
+
+export const createMenu = (submitPost: CreateCustomPost = createCustomPost): Hono => {
+  const menu = new Hono();
+
+  menu.post('/configure-rules', async (context) => {
+    await context.req.json<MenuItemRequest>();
+    const post = await submitPost();
+    return context.json<UiResponse>({ navigateTo: post });
+  });
+
+  return menu;
+};
+
+export const menu = createMenu();

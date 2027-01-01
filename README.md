@@ -16,41 +16,14 @@ The app is designed to help moderators triage suspect content. It does not repla
 
 ## Configure rules
 
-Use the **Configure Damn Fine Filter rules** subreddit menu item and paste a JSON array. Example:
+Moderators can choose **Configure Damn Fine Filter rules** from the subreddit menu. The app opens a custom post editor where they can:
 
-```json
-[
-  {
-    "identity": {
-      "identifier": "suspect-link",
-      "displayName": "Suspect link phrase"
-    },
-    "activation": {
-      "isEnabled": true,
-      "enabledTriggers": ["new", "edited"]
-    },
-    "expression": {
-      "expressionText": "buy now|limited offer",
-      "authoredLanguage": "en",
-      "targetLanguage": "en",
-      "shouldTranslateWhenLanguageDiffers": false
-    },
-    "postField": "title-and-body",
-    "matchActions": [
-      {
-        "type": "report",
-        "config": { "reason": "Possible spam" }
-      },
-      {
-        "type": "remove",
-        "config": { "reason": "Possible spam" }
-      }
-    ]
-  }
-]
-```
+- Add or remove rules.
+- Configure identifiers, expressions, languages, post fields, enabled triggers, and enabled state.
+- Add or remove report, remove, lock, and flair actions.
+- Save the complete rule set to the current subreddit.
 
-Supported triggers are `new`, `edited`, and `manual`. Supported post fields are `title`, `body`, and `title-and-body`. Actions are `report`, `remove`, `lock`, and `flair`.
+The editor intentionally keeps the first release dynamic and simple: rules and actions are edited in the custom post, while the server persists the complete `StoredRule[]` array in Redis. Access is restricted to subreddit moderators, and each request is scoped to the current subreddit context.
 
 ## Runtime behavior
 
