@@ -1,11 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { Rule } from './Rule.ts';
+import { POST_FIELDS } from './PostField.ts';
+import { RULE_TRIGGERS } from './RuleTrigger.ts';
+import { ACTION_TYPES, type MatchAction } from '../matches/MatchAction.ts';
 import type { PostContent } from '../posts/PostContent.ts';
-import type { MatchAction } from '../matches/MatchAction.ts';
 
 const reportAction: MatchAction = {
-  type: 'report',
+  type: ACTION_TYPES.REPORT,
   config: { reason: 'suspect content' },
 };
 
@@ -16,18 +18,18 @@ const post: PostContent = {
   body: 'Normal body',
 };
 
-function createRule(overrides: Partial<ConstructorParameters<typeof Rule>[0]> = {}): Rule {
-  return new Rule({
-    id: 'rule-1',
-    name: 'Suspicious title',
-    enabled: true,
-    pattern: 'suspicious',
-    postField: 'title',
-    regexLanguage: 'en',
-    targetLanguage: 'en',
-    translateWhenLanguageDiffers: true,
-    triggers: ['new'],
-    actions: [reportAction],
+function createRule(overrides: Partial<Parameters<typeof Rule.create>[0]> = {}): Rule {
+  return Rule.create({
+    ruleIdentifier: 'rule-1',
+    ruleDisplayName: 'Suspicious title',
+    isEnabled: true,
+    regularExpressionPattern: 'suspicious',
+    postField: POST_FIELDS.TITLE,
+    regularExpressionLanguage: 'en',
+    translationTargetLanguage: 'en',
+    shouldTranslateWhenLanguageDiffers: true,
+    enabledTriggers: [RULE_TRIGGERS.NEW_POST],
+    matchActions: [reportAction],
     ...overrides,
   });
 }
@@ -35,46 +37,49 @@ function createRule(overrides: Partial<ConstructorParameters<typeof Rule>[0]> = 
 void test('matches selected title content for an enabled trigger', () => {
   const rule = createRule();
 
-  const result = rule.matches(post, 'new');
+  const result = rule.matchPostContent(post, RULE_TRIGGERS.NEW_POST);
 
   assert.equal(result?.ruleId, 'rule-1');
   assert.equal(result?.matchedText, 'Suspicious');
 });
 
 void test('does not match when the rule is disabled', () => {
-  const rule = createRule({ enabled: false });
+  const rule = createRule({ isEnabled: false });
 
-  const result = rule.matches(post, 'new');
+  const result = rule.matchPostContent(post, RULE_TRIGGERS.NEW_POST);
 
   assert.equal(result, null);
 });
 
 void test('does not match when the trigger is not enabled', () => {
-  const rule = createRule({ triggers: ['edited'] });
+  const rule = createRule({ enabledTriggers: [RULE_TRIGGERS.EDITED_POST] });
 
-  const result = rule.matches(post, 'new');
+  const result = rule.matchPostContent(post, RULE_TRIGGERS.NEW_POST);
 
   assert.equal(result, null);
 });
 
 void test('matches combined title and body content', () => {
-  const rule = createRule({ postField: 'title-and-body', pattern: 'body' });
+  const rule = createRule({
+    postField: POST_FIELDS.TITLE_AND_BODY,
+    regularExpressionPattern: 'body',
+  });
 
-  const result = rule.matches(post, 'new');
+  const result = rule.matchPostContent(post, RULE_TRIGGERS.NEW_POST);
 
   assert.equal(result?.matchedText, 'body');
 });
 
 void test('rejects an invalid regular expression', () => {
   assert.throws(
-    () => createRule({ pattern: '[' }),
+    () => createRule({ regularExpressionPattern: '[' }),
     /invalid regular expression/i,
   );
 });
 
 void test('rejects a rule without actions', () => {
   assert.throws(
-    () => createRule({ actions: [] }),
+    () => createRule({ matchActions: [] }),
     /at least one action/i,
   );
 });
