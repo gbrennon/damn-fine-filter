@@ -18,20 +18,51 @@ const post: PostContent = {
   body: 'Normal body',
 };
 
-function createRule(overrides: Partial<Parameters<typeof Rule.create>[0]> = {}): Rule {
-  return Rule.create({
-    ruleIdentifier: 'rule-1',
-    ruleDisplayName: 'Suspicious title',
-    isEnabled: true,
-    regularExpressionPattern: 'suspicious',
-    postField: POST_FIELDS.TITLE,
-    regularExpressionLanguage: 'en',
-    translationTargetLanguage: 'en',
-    shouldTranslateWhenLanguageDiffers: true,
-    enabledTriggers: [RULE_TRIGGERS.NEW_POST],
-    matchActions: [reportAction],
-    ...overrides,
-  });
+function createRule(
+  identityOverrides: Partial<{ identifier: string; displayName: string }> = {},
+  activationOverrides: Partial<{
+    isEnabled: boolean;
+    enabledTriggers: readonly ('new' | 'edited' | 'manual')[];
+  }> = {},
+  matchingOverrides: Partial<{
+    languageAwareExpression: { expressionText: string; authoredLanguage: string };
+    contentSelection: { postField: 'title' | 'body' | 'title-and-body' };
+    translationPolicy: {
+      targetLanguage: string;
+      shouldTranslateWhenLanguageDiffers: boolean;
+    };
+  }> = {},
+  matchActions: readonly MatchAction[] = [reportAction],
+): Rule {
+  return Rule.create(
+    {
+      identifier: 'rule-1',
+      displayName: 'Suspicious title',
+      ...identityOverrides,
+    },
+    {
+      isEnabled: true,
+      enabledTriggers: [RULE_TRIGGERS.NEW_POST],
+      ...activationOverrides,
+    },
+    {
+      languageAwareExpression: {
+        expressionText: 'suspicious',
+        authoredLanguage: 'en',
+        ...matchingOverrides.languageAwareExpression,
+      },
+      contentSelection: {
+        postField: POST_FIELDS.TITLE,
+        ...matchingOverrides.contentSelection,
+      },
+      translationPolicy: {
+        targetLanguage: 'en',
+        shouldTranslateWhenLanguageDiffers: true,
+        ...matchingOverrides.translationPolicy,
+      },
+    },
+    matchActions,
+  );
 }
 
 void test('matches selected title content for an enabled trigger', () => {
@@ -39,12 +70,12 @@ void test('matches selected title content for an enabled trigger', () => {
 
   const result = rule.matchPostContent(post, RULE_TRIGGERS.NEW_POST);
 
-  assert.equal(result?.ruleId, 'rule-1');
+  assert.equal(result?.ruleIdentifier, 'rule-1');
   assert.equal(result?.matchedText, 'Suspicious');
 });
 
 void test('does not match when the rule is disabled', () => {
-  const rule = createRule({ isEnabled: false });
+  const rule = createRule({}, { isEnabled: false });
 
   const result = rule.matchPostContent(post, RULE_TRIGGERS.NEW_POST);
 
@@ -52,7 +83,7 @@ void test('does not match when the rule is disabled', () => {
 });
 
 void test('does not match when the trigger is not enabled', () => {
-  const rule = createRule({ enabledTriggers: [RULE_TRIGGERS.EDITED_POST] });
+  const rule = createRule({}, { enabledTriggers: [RULE_TRIGGERS.EDITED_POST] });
 
   const result = rule.matchPostContent(post, RULE_TRIGGERS.NEW_POST);
 
@@ -60,9 +91,9 @@ void test('does not match when the trigger is not enabled', () => {
 });
 
 void test('matches combined title and body content', () => {
-  const rule = createRule({
-    postField: POST_FIELDS.TITLE_AND_BODY,
-    regularExpressionPattern: 'body',
+  const rule = createRule({}, {}, {
+    contentSelection: { postField: POST_FIELDS.TITLE_AND_BODY },
+    languageAwareExpression: { expressionText: 'body', authoredLanguage: 'en' },
   });
 
   const result = rule.matchPostContent(post, RULE_TRIGGERS.NEW_POST);
@@ -72,14 +103,18 @@ void test('matches combined title and body content', () => {
 
 void test('rejects an invalid regular expression', () => {
   assert.throws(
-    () => createRule({ regularExpressionPattern: '[' }),
+    () => createRule(
+      {},
+      {},
+      { languageAwareExpression: { expressionText: '[', authoredLanguage: 'en' } },
+    ),
     /invalid regular expression/i,
   );
 });
 
 void test('rejects a rule without actions', () => {
   assert.throws(
-    () => createRule({ matchActions: [] }),
-    /at least one action/i,
+    () => createRule({}, {}, {}, []),
+    /at least one match action/i,
   );
 });

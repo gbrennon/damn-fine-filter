@@ -5,3 +5,7 @@ export const POST_FIELDS = {
 } as const;
 
 export type PostField = (typeof POST_FIELDS)[keyof typeof POST_FIELDS];
+
+export interface ContentSelection {
+  readonly postField: PostField;
+}

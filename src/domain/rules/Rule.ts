@@ -1,143 +1,192 @@
 import type { MatchAction } from '../matches/MatchAction.ts';
 import type { MatchResult } from '../matches/MatchResult.ts';
 import type { PostContent } from '../posts/PostContent.ts';
-import { POST_FIELDS, type PostField } from './PostField.ts';
-import type { RuleTrigger } from './RuleTrigger.ts';
+import { POST_FIELDS, type ContentSelection } from './PostField.ts';
+import type { RuleActivation, RuleTrigger } from './RuleTrigger.ts';
 
 const REGULAR_EXPRESSION_FLAGS = 'gi';
 const RULE_ERROR_MESSAGES = {
-  EMPTY_ID: 'A rule requires a non-empty identifier',
-  EMPTY_NAME: 'A rule requires a non-empty name',
+  EMPTY_IDENTIFIER: 'A rule requires a non-empty identifier',
+  EMPTY_DISPLAY_NAME: 'A rule requires a non-empty display name',
   EMPTY_LANGUAGE: 'A rule requires a non-empty language code',
-  INVALID_PATTERN: 'Invalid regular expression',
-  MISSING_ACTION: 'A rule requires at least one action',
+  INVALID_REGULAR_EXPRESSION: 'Invalid regular expression',
+  MISSING_MATCH_ACTION: 'A rule requires at least one match action',
   MISSING_TRIGGER: 'A rule requires at least one trigger',
 } as const;
 
-type RuleId = string & { readonly __ruleId: unique symbol };
-type RuleName = string & { readonly __ruleName: unique symbol };
+type RuleIdentifier = string & { readonly __ruleIdentifier: unique symbol };
+type RuleDisplayName = string & { readonly __ruleDisplayName: unique symbol };
 type LanguageCode = string & { readonly __languageCode: unique symbol };
-type RegexPattern = string & { readonly __regexPattern: unique symbol };
+type RegularExpressionText = string & { readonly __regularExpressionText: unique symbol };
 
-export interface RuleCreationProperties {
-  readonly ruleIdentifier: string;
-  readonly ruleDisplayName: string;
-  readonly isEnabled: boolean;
-  readonly regularExpressionPattern: string;
-  readonly postField: PostField;
-  readonly regularExpressionLanguage: string;
-  readonly translationTargetLanguage: string;
+export interface RuleIdentity {
+  readonly identifier: string;
+  readonly displayName: string;
+}
+
+export interface LanguageAwareExpression {
+  readonly expressionText: string;
+  readonly authoredLanguage: string;
+}
+
+export interface TranslationPolicy {
+  readonly targetLanguage: string;
   readonly shouldTranslateWhenLanguageDiffers: boolean;
-  readonly enabledTriggers: readonly RuleTrigger[];
-  readonly matchActions: readonly MatchAction[];
+}
+
+export interface ContentMatchingDefinition {
+  readonly languageAwareExpression: LanguageAwareExpression;
+  readonly contentSelection: ContentSelection;
+  readonly translationPolicy: TranslationPolicy;
 }
 
 export class Rule {
-  public readonly id!: RuleId;
-  public readonly name!: RuleName;
-  public readonly enabled!: boolean;
-  public readonly pattern!: RegexPattern;
-  public readonly postField!: PostField;
-  public readonly regexLanguage!: LanguageCode;
-  public readonly targetLanguage!: LanguageCode;
-  public readonly translateWhenLanguageDiffers!: boolean;
-  public readonly triggers!: readonly RuleTrigger[];
-  public readonly actions!: readonly MatchAction[];
-  private readonly expression!: RegExp;
+  private readonly ruleIdentifier!: RuleIdentifier;
+  private readonly ruleDisplayName!: RuleDisplayName;
+  private readonly ruleActivation!: RuleActivation;
+  private readonly contentMatchingDefinition!: ContentMatchingDefinition;
+  private readonly matchActions!: readonly MatchAction[];
+  private readonly regularExpression!: RegExp;
 
-  public static create(properties: RuleCreationProperties): Rule {
-    const actions = [...properties.matchActions];
-    const triggers = [...properties.enabledTriggers];
+  public static create(
+    ruleIdentity: RuleIdentity,
+    ruleActivation: RuleActivation,
+    contentMatchingDefinition: ContentMatchingDefinition,
+    matchActions: readonly MatchAction[],
+  ): Rule {
+    Rule.ensureRuleHasMatchActions(matchActions);
+    Rule.ensureRuleHasTriggers(ruleActivation);
 
-    if (actions.length === 0) {
-      throw new Error(RULE_ERROR_MESSAGES.MISSING_ACTION);
-    }
-
-    if (triggers.length === 0) {
-      throw new Error(RULE_ERROR_MESSAGES.MISSING_TRIGGER);
-    }
-
-    const id = Rule.createValidatedIdentifier(properties.ruleIdentifier, RULE_ERROR_MESSAGES.EMPTY_ID);
-    const name = Rule.createValidatedIdentifier(properties.ruleDisplayName, RULE_ERROR_MESSAGES.EMPTY_NAME);
-    const regexLanguage = Rule.createValidatedLanguage(properties.regularExpressionLanguage);
-    const targetLanguage = Rule.createValidatedLanguage(properties.translationTargetLanguage);
-    const expression = Rule.createRegularExpression(properties.regularExpressionPattern);
     const rule = Object.create(Rule.prototype) as Rule;
+    const validatedContentDefinition = Rule.createContentMatchingDefinition(
+      contentMatchingDefinition,
+    );
 
     Object.assign(rule, {
-      id,
-      name,
-      enabled: properties.isEnabled,
-      pattern: properties.regularExpressionPattern as RegexPattern,
-      postField: properties.postField,
-      regexLanguage,
-      targetLanguage,
-      translateWhenLanguageDiffers: properties.shouldTranslateWhenLanguageDiffers,
-      triggers,
-      actions,
-      expression,
+      ruleIdentifier: Rule.createValidatedIdentifier(ruleIdentity.identifier),
+      ruleDisplayName: Rule.createValidatedDisplayName(ruleIdentity.displayName),
+      ruleActivation: Rule.createRuleActivation(ruleActivation),
+      contentMatchingDefinition: validatedContentDefinition,
+      matchActions: [...matchActions],
+      regularExpression: Rule.createRegularExpression(
+        validatedContentDefinition.languageAwareExpression.expressionText,
+      ),
     });
 
     return rule;
   }
 
   public matchPostContent(post: PostContent, trigger: RuleTrigger): MatchResult | null {
-    if (!this.enabled || !this.triggers.includes(trigger)) {
+    if (!this.ruleActivation.isEnabled || !this.ruleActivation.enabledTriggers.includes(trigger)) {
       return null;
     }
 
     const selectedContent = this.selectPostFieldContent(post);
-    this.expression.lastIndex = 0;
-    const match = this.expression.exec(selectedContent);
+    this.regularExpression.lastIndex = 0;
+    const match = this.regularExpression.exec(selectedContent);
 
     if (match === null) {
       return null;
     }
 
     return {
-      ruleId: this.id,
-      ruleName: this.name,
+      ruleIdentifier: this.ruleIdentifier,
+      ruleDisplayName: this.ruleDisplayName,
       postId: post.postId,
       subredditName: post.subredditName,
-      postField: this.postField,
+      postField: this.contentMatchingDefinition.contentSelection.postField,
       matchedText: match[0],
-      actions: this.actions,
+      actions: this.matchActions,
     };
   }
 
   private selectPostFieldContent(post: PostContent): string {
-    if (this.postField === POST_FIELDS.TITLE) {
+    const postField = this.contentMatchingDefinition.contentSelection.postField;
+
+    if (postField === POST_FIELDS.TITLE) {
       return post.title;
     }
 
-    if (this.postField === POST_FIELDS.BODY) {
+    if (postField === POST_FIELDS.BODY) {
       return post.body;
     }
 
     return `${post.title}\n${post.body}`;
   }
 
-  private static createValidatedIdentifier(value: string, errorMessage: string): RuleId & RuleName {
+  private static createContentMatchingDefinition(
+    definition: ContentMatchingDefinition,
+  ): ContentMatchingDefinition {
+    const expressionText = Rule.createValidatedExpressionText(
+      definition.languageAwareExpression.expressionText,
+    );
+    const authoredLanguage = Rule.createValidatedLanguage(
+      definition.languageAwareExpression.authoredLanguage,
+    );
+    const targetLanguage = Rule.createValidatedLanguage(definition.translationPolicy.targetLanguage);
+
+    return {
+      languageAwareExpression: { expressionText, authoredLanguage },
+      contentSelection: { postField: definition.contentSelection.postField },
+      translationPolicy: {
+        targetLanguage,
+        shouldTranslateWhenLanguageDiffers:
+          definition.translationPolicy.shouldTranslateWhenLanguageDiffers,
+      },
+    };
+  }
+
+  private static createRuleActivation(activation: RuleActivation): RuleActivation {
+    return {
+      isEnabled: activation.isEnabled,
+      enabledTriggers: [...activation.enabledTriggers],
+    };
+  }
+
+  private static createValidatedIdentifier(value: string): RuleIdentifier {
+    return Rule.createValidatedText(value, RULE_ERROR_MESSAGES.EMPTY_IDENTIFIER) as RuleIdentifier;
+  }
+
+  private static createValidatedDisplayName(value: string): RuleDisplayName {
+    return Rule.createValidatedText(value, RULE_ERROR_MESSAGES.EMPTY_DISPLAY_NAME) as RuleDisplayName;
+  }
+
+  private static createValidatedExpressionText(value: string): RegularExpressionText {
+    return Rule.createValidatedText(
+      value,
+      RULE_ERROR_MESSAGES.INVALID_REGULAR_EXPRESSION,
+    ) as RegularExpressionText;
+  }
+
+  private static createValidatedText(value: string, errorMessage: string): string {
     if (value.trim() === '') {
       throw new Error(errorMessage);
     }
 
-    return value as RuleId & RuleName;
+    return value;
   }
 
   private static createValidatedLanguage(value: string): LanguageCode {
-    if (value.trim() === '') {
-      throw new Error(RULE_ERROR_MESSAGES.EMPTY_LANGUAGE);
-    }
-
-    return value as LanguageCode;
+    return Rule.createValidatedText(value, RULE_ERROR_MESSAGES.EMPTY_LANGUAGE) as LanguageCode;
   }
 
   private static createRegularExpression(value: string): RegExp {
     try {
       return new RegExp(value, REGULAR_EXPRESSION_FLAGS);
     } catch {
-      throw new Error(RULE_ERROR_MESSAGES.INVALID_PATTERN);
+      throw new Error(RULE_ERROR_MESSAGES.INVALID_REGULAR_EXPRESSION);
+    }
+  }
+
+  private static ensureRuleHasMatchActions(actions: readonly MatchAction[]): void {
+    if (actions.length === 0) {
+      throw new Error(RULE_ERROR_MESSAGES.MISSING_MATCH_ACTION);
+    }
+  }
+
+  private static ensureRuleHasTriggers(activation: RuleActivation): void {
+    if (activation.enabledTriggers.length === 0) {
+      throw new Error(RULE_ERROR_MESSAGES.MISSING_TRIGGER);
     }
   }
 }

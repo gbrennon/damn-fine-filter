@@ -5,3 +5,8 @@ export const RULE_TRIGGERS = {
 } as const;
 
 export type RuleTrigger = (typeof RULE_TRIGGERS)[keyof typeof RULE_TRIGGERS];
+
+export interface RuleActivation {
+  readonly isEnabled: boolean;
+  readonly enabledTriggers: readonly RuleTrigger[];
+}
