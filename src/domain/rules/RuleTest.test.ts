@@ -8,15 +8,16 @@ import { Rule } from './Rule.ts';
 import { RuleActivation } from './RuleActivation.ts';
 import { RuleIdentity } from './RuleIdentity.ts';
 import { RuleTrigger } from './RuleTrigger.ts';
-import type { PostContent } from '../posts/PostContent.ts';
+import { PostContent } from '../posts/PostContent.ts';
+import { LanguageAwareExpression } from './LanguageAwareExpression.ts';
 
 const reportAction = MatchAction.createReportAction('suspect content');
-const post: PostContent = {
-  postId: 't3_example',
-  subredditName: 'example',
-  title: 'Suspicious title',
-  body: 'Normal body',
-};
+const post = PostContent.create(
+  't3_example',
+  'example',
+  'Suspicious title',
+  'Normal body',
+);
 
 class RuleTest {
   public static registerTests(): void {
@@ -92,12 +93,7 @@ class RuleTest {
     return Rule.create(
       RuleIdentity.create('rule-1', 'Suspicious title'),
       RuleActivation.create(isEnabled, [trigger]),
-      {
-        expressionText,
-        authoredLanguage: 'en',
-        targetLanguage: 'en',
-        shouldTranslateWhenLanguageDiffers: true,
-      },
+      LanguageAwareExpression.create(expressionText, 'en', 'en', true),
       postField,
       actions,
     );

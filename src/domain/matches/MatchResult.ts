@@ -1,4 +1,4 @@
-import type { PostContent } from '../posts/PostContent.ts';
+import { PostContent } from '../posts/PostContent.ts';
 import { MatchAction } from './MatchAction.ts';
 import { PostField } from '../rules/PostField.ts';
 import { RuleIdentity } from '../rules/RuleIdentity.ts';

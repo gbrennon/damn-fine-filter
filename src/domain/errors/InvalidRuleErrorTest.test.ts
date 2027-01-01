@@ -35,6 +35,12 @@ class InvalidRuleErrorTest {
       assert.equal(error.message, 'Invalid rule: the regular expression is invalid');
     });
 
+    void test('creates an error with the missing language message', () => {
+      const error = InvalidRuleError.createForMissingLanguage();
+
+      assert.equal(error.message, 'Invalid rule: a non-empty language is required');
+    });
+
     void test('creates an error with the unsupported field message', () => {
       const error = InvalidRuleError.createForUnsupportedPostField();
 

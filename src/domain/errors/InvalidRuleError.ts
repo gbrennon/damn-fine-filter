@@ -5,6 +5,7 @@ const INVALID_RULE_DETAILS = {
   MISSING_MATCH_ACTION: 'at least one match action is required',
   MISSING_TRIGGER: 'at least one trigger is required',
   INVALID_REGULAR_EXPRESSION: 'the regular expression is invalid',
+  MISSING_LANGUAGE: 'a non-empty language is required',
   UNSUPPORTED_POST_FIELD: 'a supported post field is required',
   UNSUPPORTED_TRIGGER: 'a supported trigger is required',
 } as const;
@@ -32,6 +33,10 @@ export class InvalidRuleError extends Error {
 
   public static createForInvalidRegularExpression(): InvalidRuleError {
     return new InvalidRuleError(INVALID_RULE_DETAILS.INVALID_REGULAR_EXPRESSION);
+  }
+
+  public static createForMissingLanguage(): InvalidRuleError {
+    return new InvalidRuleError(INVALID_RULE_DETAILS.MISSING_LANGUAGE);
   }
 
   public static createForUnsupportedPostField(): InvalidRuleError {
