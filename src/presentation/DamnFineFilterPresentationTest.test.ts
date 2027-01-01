@@ -13,37 +13,34 @@ class DamnFineFilterPresentationTest {
       assert.deepEqual(await response.json(), { status: 'ok' });
     });
 
-    void test('renders the native rule-count form from the moderator menu', async () => {
+    void test('accepts a JSON rule array through the settings validator', async () => {
       const presentation = new DamnFineFilterPresentation();
 
       const response = await presentation.app.fetch(
-        new Request('http://localhost/internal/menu/configure-rules', {
+        new Request('http://localhost/internal/settings/validate-rules', {
           method: 'POST',
-          body: '{}',
+          body: JSON.stringify({ value: '[]', isEditing: true }),
           headers: { 'content-type': 'application/json' },
         }),
       );
 
-      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), { success: true });
+    });
+
+    void test('rejects invalid rules JSON through the settings validator', async () => {
+      const presentation = new DamnFineFilterPresentation();
+
+      const response = await presentation.app.fetch(
+        new Request('http://localhost/internal/settings/validate-rules', {
+          method: 'POST',
+          body: JSON.stringify({ value: '{invalid', isEditing: false }),
+          headers: { 'content-type': 'application/json' },
+        }),
+      );
+
       assert.deepEqual(await response.json(), {
-        showForm: {
-          name: 'configureRuleCount',
-          form: {
-            title: 'Configure Damn Fine Filter rules',
-            description: 'Choose how many rules to define. The next form will render that many rule groups.',
-            acceptLabel: 'Continue',
-            cancelLabel: 'Cancel',
-            fields: [
-              {
-                name: 'ruleCount',
-                label: 'Number of rules',
-                type: 'number',
-                required: true,
-                helpText: 'Choose a whole number from 0 to 20.',
-              },
-            ],
-          },
-        },
+        success: false,
+        error: 'Rules JSON must be valid JSON.',
       });
     });
   }
