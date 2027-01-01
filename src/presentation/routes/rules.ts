@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { DevvitRuleRepository, type StoredRule } from '../infrastructure/storage/DevvitRuleRepository.ts';
+import { DevvitRuleRepository, type StoredRule } from '../../infrastructure/storage/DevvitRuleRepository.ts';
 
 export const rules = new Hono();
 const repository = new DevvitRuleRepository();

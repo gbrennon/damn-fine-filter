@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
 import type { OnPostSubmitRequest, OnPostUpdateRequest, TriggerResponse } from '@devvit/web/shared';
-import { AnalyzePostRequestDto } from '../application/dtos/AnalyzePostRequestDto.ts';
-import { AnalyzePostService } from '../application/services/AnalyzePostService.ts';
-import { DevvitModeratorActionExecutor } from '../infrastructure/reddit/DevvitModeratorActionExecutor.ts';
-import { DevvitPostReader } from '../infrastructure/reddit/DevvitPostReader.ts';
-import { StubLanguageDetectorAdapter } from '../infrastructure/language/StubLanguageDetectorAdapter.ts';
-import { StubTranslatorAdapter } from '../infrastructure/language/StubTranslatorAdapter.ts';
-import { DevvitRuleRepository } from '../infrastructure/storage/DevvitRuleRepository.ts';
+import { AnalyzePostRequestDto } from '../../application/dtos/AnalyzePostRequestDto.ts';
+import { AnalyzePostService } from '../../application/services/AnalyzePostService.ts';
+import { DevvitModeratorActionExecutor } from '../../infrastructure/reddit/DevvitModeratorActionExecutor.ts';
+import { DevvitPostReader } from '../../infrastructure/reddit/DevvitPostReader.ts';
+import { StubLanguageDetectorAdapter } from '../../infrastructure/language/StubLanguageDetectorAdapter.ts';
+import { StubTranslatorAdapter } from '../../infrastructure/language/StubTranslatorAdapter.ts';
+import { DevvitRuleRepository } from '../../infrastructure/storage/DevvitRuleRepository.ts';
 
 export const triggers = new Hono();
 
