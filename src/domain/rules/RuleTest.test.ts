@@ -23,6 +23,7 @@ class RuleTest {
   public static registerTests(): void {
     RuleTest.registerMatchingTests();
     RuleTest.registerValidationTests();
+    RuleTest.registerLanguageTests();
   }
 
   private static registerMatchingTests(): void {
@@ -80,6 +81,16 @@ class RuleTest {
       const error = InvalidRuleError.createForMissingMatchAction();
 
       assert.equal(error.message, 'Invalid rule: at least one match action is required');
+    });
+  }
+
+  private static registerLanguageTests(): void {
+    void test('reports translation requirements from its language-aware expression', () => {
+      const rule = RuleTest.createRule();
+
+      assert.equal(rule.shouldTranslatePost('de'), true);
+      assert.equal(rule.shouldTranslatePost('en'), false);
+      assert.equal(rule.getTargetLanguage(), 'en');
     });
   }
 

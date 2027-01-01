@@ -11,7 +11,7 @@ import { RuleTrigger } from './RuleTrigger.ts';
 export class Rule {
   private readonly identity!: RuleIdentity;
   private readonly activation!: RuleActivation;
-  private readonly regularExpression!: RegExp;
+  private readonly expression!: LanguageAwareExpression;
   private readonly postField!: PostField;
   private readonly matchActions!: readonly MatchAction[];
 
@@ -30,7 +30,7 @@ export class Rule {
     Object.assign(rule, {
       identity,
       activation,
-      regularExpression: expression.regularExpression,
+      expression,
       postField,
       matchActions: [...matchActions],
     });
@@ -43,8 +43,8 @@ export class Rule {
     }
 
     const selectedContent = this.selectPostFieldContent(post);
-    this.regularExpression.lastIndex = 0;
-    const match = this.regularExpression.exec(selectedContent);
+    this.expression.regularExpression.lastIndex = 0;
+    const match = this.expression.regularExpression.exec(selectedContent);
 
     if (match === null) {
       return null;
@@ -57,6 +57,17 @@ export class Rule {
       match[0],
       this.matchActions,
     );
+  }
+
+  public shouldTranslatePost(detectedLanguage: string): boolean {
+    return (
+      this.expression.shouldTranslateWhenLanguageDiffers &&
+      this.expression.targetLanguage !== detectedLanguage
+    );
+  }
+
+  public getTargetLanguage(): string {
+    return this.expression.targetLanguage;
   }
 
   private includesTrigger(trigger: RuleTrigger): boolean {
