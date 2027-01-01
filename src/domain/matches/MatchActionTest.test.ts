@@ -4,6 +4,10 @@ import { MatchAction } from './MatchAction.ts';
 
 class MatchActionTest {
   public static registerTests(): void {
+    void test('supports direct class construction', () => {
+      assert.ok(new MatchAction() instanceof MatchAction);
+    });
+
     void test('creates a report action with its reason', () => {
       const action = MatchAction.createReportAction('reason');
 

@@ -3,6 +3,7 @@ import { PostContent } from '../../domain/posts/PostContent.ts';
 
 export class StubTranslator extends TranslatorPort {
   public readonly translationRequests!: readonly {
+    readonly post: PostContent;
     readonly sourceLanguage: string;
     readonly targetLanguage: string;
   }[];
@@ -15,11 +16,18 @@ export class StubTranslator extends TranslatorPort {
   }
 
   public async translatePost(
-    _post: PostContent,
+    post: PostContent,
     sourceLanguage: string,
     targetLanguage: string,
   ): Promise<PostContent> {
-    (this.translationRequests as { sourceLanguage: string; targetLanguage: string }[]).push({
+    (
+      this.translationRequests as {
+        post: PostContent;
+        sourceLanguage: string;
+        targetLanguage: string;
+      }[]
+    ).push({
+      post,
       sourceLanguage,
       targetLanguage,
     });

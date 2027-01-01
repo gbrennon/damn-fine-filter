@@ -12,7 +12,10 @@
     "login": "devvit login",
     "prettier": "prettier --write .",
     "test:types": "tsc --build",
-    "test:unit": "tsc --build && node --test \"dist/types/src/**/*.test.js\""
+    "test:unit": "tsc --build && node --test \"dist/types/src/**/*.test.js\"",
+    "coverage:type": "typescript-coverage-report --project ./tsconfig.json --threshold 100 --outputDir coverage/typescript --reporters text,html,json $(find src/domain src/application -type f -name '*.ts' ! -name '*.test.ts' -print | sort)",
+    "coverage:runtime": "npm run test:types && c8 --all --include 'dist/types/src/domain/**/*.js' --include 'dist/types/src/application/**/*.js' --exclude 'dist/types/src/**/*.test.js' --report-dir coverage/runtime --reporter text --reporter html --reporter json-summary --check-coverage --lines 100 --functions 100 --branches 100 --statements 100 node --test 'dist/types/src/domain/**/*.test.js' 'dist/types/src/application/**/*.test.js'",
+    "coverage": "npm run coverage:type && npm run coverage:runtime"
   },
   "engines": {
     "node": ">=24.0.0"
@@ -27,10 +30,12 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "^24.19.5",
+    "c8": "^12.0.0",
     "eslint": "10.17.0",
     "globals": "17.15.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
+    "typescript-coverage-report": "^2.1.2",
     "typescript-eslint": "8.76.0",
     "vite": "8.4.4"
   }

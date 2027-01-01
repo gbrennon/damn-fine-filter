@@ -4,6 +4,10 @@ import { PostContent } from './PostContent.ts';
 
 class PostContentTest {
   public static registerTests(): void {
+    void test('supports direct class construction', () => {
+      assert.ok(new PostContent() instanceof PostContent);
+    });
+
     void test('creates post content from Reddit post fields', () => {
       const content = PostContent.create(
         't3_example',

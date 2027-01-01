@@ -4,6 +4,7 @@ const INVALID_RULE_DETAILS = {
   MISSING_DISPLAY_NAME: 'a non-empty display name is required',
   MISSING_MATCH_ACTION: 'at least one match action is required',
   MISSING_TRIGGER: 'at least one trigger is required',
+  MISSING_EXPRESSION: 'a non-empty expression is required',
   INVALID_REGULAR_EXPRESSION: 'the regular expression is invalid',
   MISSING_LANGUAGE: 'a non-empty language is required',
   UNSUPPORTED_POST_FIELD: 'a supported post field is required',
@@ -29,6 +30,10 @@ export class InvalidRuleError extends Error {
 
   public static createForMissingTrigger(): InvalidRuleError {
     return new InvalidRuleError(INVALID_RULE_DETAILS.MISSING_TRIGGER);
+  }
+
+  public static createForMissingExpression(): InvalidRuleError {
+    return new InvalidRuleError(INVALID_RULE_DETAILS.MISSING_EXPRESSION);
   }
 
   public static createForInvalidRegularExpression(): InvalidRuleError {

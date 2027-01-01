@@ -40,6 +40,12 @@ class InvalidRuleErrorTest {
 
       assert.equal(error.message, 'Invalid rule: a non-empty language is required');
     });
+    void test('creates an error with the missing expression message', () => {
+      const error = InvalidRuleError.createForMissingExpression();
+
+      assert.equal(error.message, 'Invalid rule: a non-empty expression is required');
+    });
+
 
     void test('creates an error with the unsupported field message', () => {
       const error = InvalidRuleError.createForUnsupportedPostField();

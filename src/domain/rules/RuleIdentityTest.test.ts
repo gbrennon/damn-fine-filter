@@ -5,6 +5,10 @@ import { RuleIdentity } from './RuleIdentity.ts';
 
 class RuleIdentityTest {
   public static registerTests(): void {
+    void test('supports direct class construction', () => {
+      assert.ok(new RuleIdentity() instanceof RuleIdentity);
+    });
+
     void test('creates an identity with identifier and display name', () => {
       const identity = RuleIdentity.create('rule-1', 'Suspicious content');
 
@@ -19,6 +23,14 @@ class RuleIdentityTest {
     void test('rejects an empty display name', () => {
       assert.throws(() => RuleIdentity.create('rule-1', ''), InvalidRuleError);
     });
+    void test('rejects a whitespace-only identifier', () => {
+      assert.throws(() => RuleIdentity.create('   ', 'Name'), InvalidRuleError);
+    });
+
+    void test('rejects a whitespace-only display name', () => {
+      assert.throws(() => RuleIdentity.create('rule-1', '   '), InvalidRuleError);
+    });
+
   }
 }
 

@@ -15,9 +15,12 @@ export class LanguageAwareExpression {
     targetLanguage: string,
     shouldTranslateWhenLanguageDiffers: boolean,
   ): LanguageAwareExpression {
-    LanguageAwareExpression.ensureNonEmptyText(expressionText);
-    LanguageAwareExpression.ensureNonEmptyText(authoredLanguage);
-    LanguageAwareExpression.ensureNonEmptyText(targetLanguage);
+    if (expressionText.trim() === '') {
+      throw InvalidRuleError.createForMissingExpression();
+    }
+
+    LanguageAwareExpression.ensureNonEmptyLanguage(authoredLanguage);
+    LanguageAwareExpression.ensureNonEmptyLanguage(targetLanguage);
 
     let regularExpression: RegExp;
     try {
@@ -37,7 +40,7 @@ export class LanguageAwareExpression {
     return expression;
   }
 
-  private static ensureNonEmptyText(value: string): void {
+  private static ensureNonEmptyLanguage(value: string): void {
     if (value.trim() === '') {
       throw InvalidRuleError.createForMissingLanguage();
     }

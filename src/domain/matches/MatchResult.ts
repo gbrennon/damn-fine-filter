@@ -6,8 +6,7 @@ import { RuleIdentity } from '../rules/RuleIdentity.ts';
 export class MatchResult {
   public readonly ruleIdentifier!: string;
   public readonly ruleDisplayName!: string;
-  public readonly postId!: string;
-  public readonly subredditName!: string;
+  public readonly post!: PostContent;
   public readonly postField!: PostField;
   public readonly matchedText!: string;
   public readonly actions!: readonly MatchAction[];
@@ -23,8 +22,7 @@ export class MatchResult {
     Object.assign(result, {
       ruleIdentifier: ruleIdentity.identifier,
       ruleDisplayName: ruleIdentity.displayName,
-      postId: post.postId,
-      subredditName: post.subredditName,
+      post,
       postField,
       matchedText,
       actions: [...actions],
