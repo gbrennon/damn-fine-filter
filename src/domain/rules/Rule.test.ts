@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
+import { InvalidRuleError } from '../errors/InvalidRuleError.ts';
 import { Rule } from './Rule.ts';
 import { POST_FIELDS } from './PostField.ts';
 import { RULE_TRIGGERS } from './RuleTrigger.ts';
@@ -108,13 +109,13 @@ void test('rejects an invalid regular expression', () => {
       {},
       { languageAwareExpression: { expressionText: '[', authoredLanguage: 'en' } },
     ),
-    /invalid regular expression/i,
+    InvalidRuleError,
   );
 });
 
 void test('rejects a rule without actions', () => {
   assert.throws(
     () => createRule({}, {}, {}, []),
-    /at least one match action/i,
+    InvalidRuleError,
   );
 });

@@ -1,3 +1,4 @@
+import { InvalidRuleError } from '../errors/InvalidRuleError.ts';
 import type { MatchAction } from '../matches/MatchAction.ts';
 import type { MatchResult } from '../matches/MatchResult.ts';
 import type { PostContent } from '../posts/PostContent.ts';
@@ -160,7 +161,7 @@ export class Rule {
 
   private static createValidatedText(value: string, errorMessage: string): string {
     if (value.trim() === '') {
-      throw new Error(errorMessage);
+      throw new InvalidRuleError(errorMessage);
     }
 
     return value;
@@ -174,19 +175,19 @@ export class Rule {
     try {
       return new RegExp(value, REGULAR_EXPRESSION_FLAGS);
     } catch {
-      throw new Error(RULE_ERROR_MESSAGES.INVALID_REGULAR_EXPRESSION);
+      throw new InvalidRuleError(RULE_ERROR_MESSAGES.INVALID_REGULAR_EXPRESSION);
     }
   }
 
   private static ensureRuleHasMatchActions(actions: readonly MatchAction[]): void {
     if (actions.length === 0) {
-      throw new Error(RULE_ERROR_MESSAGES.MISSING_MATCH_ACTION);
+      throw new InvalidRuleError(RULE_ERROR_MESSAGES.MISSING_MATCH_ACTION);
     }
   }
 
   private static ensureRuleHasTriggers(activation: RuleActivation): void {
     if (activation.enabledTriggers.length === 0) {
-      throw new Error(RULE_ERROR_MESSAGES.MISSING_TRIGGER);
+      throw new InvalidRuleError(RULE_ERROR_MESSAGES.MISSING_TRIGGER);
     }
   }
 }
