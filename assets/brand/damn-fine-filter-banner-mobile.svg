@@ -1,15 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="256" viewBox="0 0 2160 256">
-  <rect width="2160" height="256" fill="#FF0000"/>
-  <g fill="#111111">
-    <path d="M0 0H160L320 128L480 0H640L320 256H160L0 128Z"/>
-    <path d="M720 0H880L1040 128L1200 0H1360L1040 256H880L720 128Z"/>
-    <path d="M1440 0H1600L1760 128L1920 0H2080L1760 256H1600L1440 128Z"/>
-    <path d="M2080 0H2160V128L2000 256H1920L2080 128Z"/>
-  </g>
-  <g fill="#F3E9D2">
-    <path d="M80 0H160L320 128L480 0H560L320 192H240Z"/>
-    <path d="M800 0H880L1040 128L1200 0H1280L1040 192H960Z"/>
-    <path d="M1520 0H1600L1760 128L1920 0H2000L1760 192H1680Z"/>
-  </g>
-  <path d="M0 16H2160M0 240H2160" stroke="#F3E9D2" stroke-width="8" opacity=".9"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="128" viewBox="0 0 2160 128">
+  <rect width="2160" height="128" fill="#FF0000"/>
+  <defs>
+    <pattern id="lodge-chevron" width="256" height="128" patternUnits="userSpaceOnUse">
+      <path d="M0 0H48L128 80L208 0H256L128 128Z" fill="#111111"/>
+      <path d="M40 0H64L128 64L192 0H216L128 112Z" fill="#F3E9D2"/>
+    </pattern>
+  </defs>
+  <rect width="2160" height="128" fill="url(#lodge-chevron)"/>
 </svg>
