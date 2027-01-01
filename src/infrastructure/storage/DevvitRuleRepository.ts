@@ -25,15 +25,19 @@ export type StoredRule = {
 
 export class DevvitRuleRepository extends RuleRepositoryPort {
   public async readEnabledRules(subredditName: string): Promise<readonly Rule[]> {
+    const rules = await this.readStoredRules(subredditName);
+    return rules
+      .filter((rule) => rule.activation.isEnabled)
+      .map((rule) => DevvitRuleRepository.toDomainRule(rule));
+  }
+
+  public async readStoredRules(subredditName: string): Promise<readonly StoredRule[]> {
     const stored = await redis.get(keyFor(subredditName));
     if (stored === undefined) {
       return [];
     }
 
-    const rules = JSON.parse(stored) as StoredRule[];
-    return rules
-      .filter((rule) => rule.activation.isEnabled)
-      .map((rule) => DevvitRuleRepository.toDomainRule(rule));
+    return JSON.parse(stored) as StoredRule[];
   }
 
   public async saveRules(subredditName: string, rules: readonly Rule[]): Promise<void> {

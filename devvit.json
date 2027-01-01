@@ -13,6 +13,20 @@
     "onPostSubmit": "/api/triggers/post-submit",
     "onPostUpdate": "/api/triggers/post-update"
   },
+  "menu": {
+    "items": [
+      {
+        "label": "Configure Post Warden rules",
+        "description": "Create or replace suspect-post detection rules.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/api/menu/configure-rules"
+      }
+    ]
+  },
+  "forms": {
+    "configureRules": "/api/forms/configure-rules-submit"
+  },
   "dev": {
     "subreddit": "post_warden_dev"
   }
