@@ -12,7 +12,7 @@
     "login": "devvit login",
     "prettier": "prettier --write .",
     "test:types": "tsc --build",
-    "test:unit": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test \"src/**/*.test.ts\""
+    "test:unit": "tsc --build && node --test \"dist/types/src/**/*.test.js\""
   },
   "engines": {
     "node": ">=24.0.0"
