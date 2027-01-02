@@ -15,7 +15,7 @@ flowchart LR
 1. [Domain layer](domain.md) — the language of rules, posts, matches, and domain failures.
 2. [Application layer](application.md) — workflows, ports, data transfer shapes, and isolated test collaborators.
 3. [Infrastructure layer](infrastructure.md) — Reddit, persistence, language, and other outside-world capabilities.
-4. [Presentation layer](presentation.md) — HTTP, Devvit events, settings validation, and composition boundaries.
+4. [Presentation layer](presentation.md) — HTTP, Devvit events, dynamic rule editing, and composition boundaries.
 
 ## Dependency rule
 
