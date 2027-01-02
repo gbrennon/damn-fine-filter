@@ -1,0 +1,196 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - closed
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run test:types
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Build
+        run: npm run build
+
+  release-version:
+    if: >-
+      github.event.action != 'closed' &&
+      startsWith(github.head_ref, 'release/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Compare release branch and package versions
+        env:
+          RELEASE_BRANCH: ${{ github.head_ref }}
+        run: |
+          if [[ ! "$RELEASE_BRANCH" =~ ^release/v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Release branches must match release/vX.Y.Z"
+            exit 1
+          fi
+          branch_version="${BASH_REMATCH[1]}"
+          package_version="$(node -p "require('./package.json').version")"
+          if [[ "$branch_version" != "$package_version" ]]; then
+            echo "Branch version $branch_version does not match package.json $package_version"
+            exit 1
+          fi
+          echo "Release version $package_version is consistent"
+
+  devvit-preflight:
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Configure Devvit authentication
+        env:
+          DEVVIT_TOKEN: ${{ secrets.DEVVIT_TOKEN }}
+        run: |
+          test -n "$DEVVIT_TOKEN"
+          mkdir -p "$HOME/.devvit"
+          printf '%s' "$DEVVIT_TOKEN" > "$HOME/.devvit/token"
+          chmod 600 "$HOME/.devvit/token"
+
+      - name: Verify Devvit authentication
+        run: npx --no-install devvit whoami
+
+  changelog:
+    needs: deploy
+    if: >-
+      needs.deploy.result == 'success' &&
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.head.ref, 'release/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Update changelog
+        env:
+          RELEASE_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [[ ! "$RELEASE_BRANCH" =~ ^release/v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Release branches must match release/vX.Y.Z"
+            exit 1
+          fi
+          version="${BASH_REMATCH[1]}"
+          date="$(date -u +%Y-%m-%d)"
+          if [[ ! -f CHANGELOG.md ]]; then
+            printf '# Changelog\n\n' > CHANGELOG.md
+          fi
+          if grep -q "^## \[$version\]" CHANGELOG.md; then
+            echo "CHANGELOG.md already contains $version"
+            exit 0
+          fi
+          temp_file="$(mktemp)"
+          {
+            head -n 1 CHANGELOG.md
+            printf '\n## [%s] - %s\n\n- Merged release PR #%s.\n' \
+              "$version" "$date" "$PR_NUMBER"
+            tail -n +2 CHANGELOG.md
+          } > "$temp_file"
+          mv "$temp_file" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add CHANGELOG.md
+          git commit -m "docs: update changelog for $version"
+          git push origin HEAD:main
+
+  deploy:
+    if: >-
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.head.ref, 'release/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Configure Devvit authentication
+        env:
+          DEVVIT_TOKEN: ${{ secrets.DEVVIT_TOKEN }}
+        run: |
+          test -n "$DEVVIT_TOKEN"
+          mkdir -p "$HOME/.devvit"
+          printf '%s' "$DEVVIT_TOKEN" > "$HOME/.devvit/token"
+          chmod 600 "$HOME/.devvit/token"
+
+      - name: Upload merged release
+        env:
+          RELEASE_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [[ ! "$RELEASE_BRANCH" =~ ^release/v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Release branches must match release/vX.Y.Z"
+            exit 1
+          fi
+          branch_version="${BASH_REMATCH[1]}"
+          package_version="$(node -p "require('./package.json').version")"
+          if [[ "$branch_version" != "$package_version" ]]; then
+            echo "Branch version $branch_version does not match package.json $package_version"
+            exit 1
+          fi
+          npm run deploy -- --version "$package_version"
