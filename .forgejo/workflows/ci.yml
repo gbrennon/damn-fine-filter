@@ -10,9 +10,6 @@ on:
       - reopened
       - closed
 
-permissions:
-  contents: read
-
 jobs:
   build:
     if: github.event.action != 'closed'
@@ -153,8 +150,6 @@ jobs:
       github.event.pull_request.merged == true &&
       startsWith(github.event.pull_request.head.ref, 'release/v')
     runs-on: codeberg-small
-    permissions:
-      contents: write
     steps:
       - name: Check out main
         uses: actions/checkout@v4
