@@ -1,0 +1,75 @@
+name: Publish Devvit release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version increment to apply to package.json
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+concurrency:
+  group: devvit-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Devvit CLI
+        run: npm install --global @devvit/cli@0.15.9
+
+      - name: Bump package version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          npm version "$BUMP" --no-git-tag-version
+          echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+
+      - name: Configure Devvit authentication
+        env:
+          DEVVIT_TOKEN: ${{ secrets.DEVVIT_TOKEN }}
+        run: |
+          test -n "$DEVVIT_TOKEN"
+          mkdir -p "$HOME/.devvit"
+          printf '%s' "$DEVVIT_TOKEN" > "$HOME/.devvit/token"
+          chmod 600 "$HOME/.devvit/token"
+
+      - name: Publish exact package version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: npm run deploy -- --version "$VERSION"
+
+      - name: Commit package version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json package-lock.json
+          git commit -m "chore: bump package version to $VERSION"
+          git push origin HEAD:main
