@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  quality:
+  build:
     if: github.event.action != 'closed'
     runs-on: codeberg-small
     steps:
@@ -33,14 +33,56 @@ jobs:
       - name: Typecheck
         run: npm run test:types
 
-      - name: Lint
-        run: npm run lint
-
       - name: Unit tests
         run: npm run test:unit
 
       - name: Build
         run: npm run build
+
+  lint:
+    if: github.event.action != 'closed'
+    runs-on: codeberg-small
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript lint
+        run: npm run lint
+
+      - name: Install shellcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+
+      - name: Download actionlint
+        shell: bash
+        run: |
+          actionlint_dir="$RUNNER_TEMP/actionlint"
+          mkdir -p "$actionlint_dir"
+          bash <(curl -fsSL \
+            https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) \
+            1.7.7 "$actionlint_dir"
+          "$actionlint_dir/actionlint" -config-file .actionlint.yaml .forgejo/workflows/*.yml
+
+      - name: Shellcheck scripts
+        shell: bash
+        run: |
+          mapfile -d '' shell_scripts < <(find . -type f -name '*.sh' \
+            -not -path './node_modules/*' -print0)
+          if ((${#shell_scripts[@]} == 0)); then
+            echo 'No shell scripts to check'
+          else
+            shellcheck "${shell_scripts[@]}"
+          fi
 
   release-version:
     if: >-
