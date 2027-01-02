@@ -86,7 +86,7 @@ const requiredFieldName = (names: Record<string, string>, field: string): string
   return name;
 };
 
-test('opens one blank add group when no rules exist', async () => {
+void test('opens one blank add group when no rules exist', async () => {
   const repository = new FakeRepository();
   const { route } = createRoute(repository);
   const response = await route.menu.fetch(request({ location: 'subreddit', targetId: 't5_1' }));
@@ -98,7 +98,7 @@ test('opens one blank add group when no rules exist', async () => {
   assert.equal(Object.values(payload.showForm.data).includes(''), true);
 });
 
-test('prepopulates exact values for existing rules and includes an add group', async () => {
+void test('prepopulates exact values for existing rules and includes an add group', async () => {
   const repository = new FakeRepository();
   repository.rules = [storedRule('rule-a', 'Rule A')];
   const { route } = createRoute(repository);
@@ -117,7 +117,7 @@ test('prepopulates exact values for existing rules and includes an add group', a
   assert.equal(payload.showForm.data[requiredFieldName(names, 'actionReason')], 'Review this');
 });
 
-test('edits existing values, adds a rule, removes an existing rule, and preserves order', async () => {
+void test('edits existing values, adds a rule, removes an existing rule, and preserves order', async () => {
   const repository = new FakeRepository();
   repository.rules = [storedRule('first', 'First'), storedRule('second', 'Second')];
   const { route } = createRoute(repository);
@@ -158,7 +158,7 @@ test('edits existing values, adds a rule, removes an existing rule, and preserve
   assert.equal(payload.showToast.appearance, 'success');
 });
 
-test('normalizes array values from single-select fields while preserving selected triggers', async () => {
+void test('normalizes array values from single-select fields while preserving selected triggers', async () => {
   const repository = new FakeRepository();
   const { route } = createRoute(repository);
   const openResponse = await route.menu.fetch(request({ location: 'subreddit', targetId: 't5_1' }));
@@ -182,7 +182,7 @@ test('normalizes array values from single-select fields while preserving selecte
   assert.deepEqual(repository.saves[0]?.rules[0]?.matchActions, [{ type: 'remove', config: { reason: 'Remove it' } }]);
 });
 
-test('saves an existing rule when the untouched add group retains language defaults', async () => {
+void test('saves an existing rule when the untouched add group retains language defaults', async () => {
   const repository = new FakeRepository();
   repository.rules = [storedRule('existing', 'Existing')];
   const { route } = createRoute(repository);
@@ -194,7 +194,7 @@ test('saves an existing rule when the untouched add group retains language defau
   assert.deepEqual(repository.saves[0]?.rules.map((rule) => rule.identity.identifier), ['existing']);
 });
 
-test('round-trips every configured action in order', async () => {
+void test('round-trips every configured action in order', async () => {
   const repository = new FakeRepository();
   repository.rules = [
     {
@@ -215,7 +215,7 @@ test('round-trips every configured action in order', async () => {
   assert.deepEqual(repository.saves[0]?.rules[0]?.matchActions, repository.rules[0]?.matchActions);
 });
 
-test('renders triggers as a multi-select and preserves all enabled triggers through save', async () => {
+void test('renders triggers as a multi-select and preserves all enabled triggers through save', async () => {
   const repository = new FakeRepository();
   repository.rules = [
     {
@@ -238,7 +238,7 @@ test('renders triggers as a multi-select and preserves all enabled triggers thro
   assert.deepEqual(repository.saves[0]?.rules[0]?.activation.enabledTriggers, ['new', 'edited', 'manual']);
 });
 
-test('rejects malformed fields without saving', async () => {
+void test('rejects malformed fields without saving', async () => {
   const repository = new FakeRepository();
   const { route } = createRoute(repository);
   const response = await route.forms.fetch(request({ bad_field: 'value' }, '/configure-rules-submit'));
@@ -247,7 +247,7 @@ test('rejects malformed fields without saving', async () => {
   assert.match(((await response.json()) as { showToast: string }).showToast, /invalid|expired|token/i);
 });
 
-test('rejects unknown and expired workflow tokens without reading or saving', async () => {
+void test('rejects unknown and expired workflow tokens without reading or saving', async () => {
   const repository = new FakeRepository();
   const { route, tokenStore } = createRoute(repository);
   tokenStore.values.clear();
@@ -258,7 +258,7 @@ test('rejects unknown and expired workflow tokens without reading or saving', as
   assert.match(((await response.json()) as { showToast: string }).showToast, /invalid|expired|token/i);
 });
 
-test('rejects invalid rule values without saving', async () => {
+void test('rejects invalid rule values without saving', async () => {
   const repository = new FakeRepository();
   const { route } = createRoute(repository);
   const openResponse = await route.menu.fetch(request({ location: 'subreddit', targetId: 't5_1' }));
@@ -273,7 +273,7 @@ test('rejects invalid rule values without saving', async () => {
   assert.match(((await response.json()) as { showToast: string }).showToast, /invalid/i);
 });
 
-test('rejects a token when the subreddit lookup fails without repository access', async () => {
+void test('rejects a token when the subreddit lookup fails without repository access', async () => {
   const repository = new FakeRepository();
   const resolver = new FakeResolver();
   resolver.name = undefined;
@@ -285,7 +285,7 @@ test('rejects a token when the subreddit lookup fails without repository access'
   assert.match(((await response.json()) as { showToast: string }).showToast, /subreddit/i);
 });
 
-test('does not allow submitted values to select a different subreddit', async () => {
+void test('does not allow submitted values to select a different subreddit', async () => {
   const repository = new FakeRepository();
   const resolver = new FakeResolver();
   const tokenStore = new FakeTokenStore();
