@@ -16,7 +16,7 @@ permissions:
 jobs:
   quality:
     if: github.event.action != 'closed'
-    runs-on: ubuntu-latest
+    runs-on: codeberg-tiny
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -46,7 +46,7 @@ jobs:
     if: >-
       github.event.action != 'closed' &&
       startsWith(github.head_ref, 'release/v')
-    runs-on: ubuntu-latest
+    runs-on: codeberg-tiny
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -76,7 +76,7 @@ jobs:
     if: >-
       github.event.action != 'closed' &&
       github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: codeberg-tiny
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -108,7 +108,7 @@ jobs:
       needs.deploy.result == 'success' &&
       github.event.pull_request.merged == true &&
       startsWith(github.event.pull_request.head.ref, 'release/v')
-    runs-on: ubuntu-latest
+    runs-on: codeberg-tiny
     permissions:
       contents: write
     steps:
@@ -154,7 +154,7 @@ jobs:
     if: >-
       github.event.pull_request.merged == true &&
       startsWith(github.event.pull_request.head.ref, 'release/v')
-    runs-on: ubuntu-latest
+    runs-on: codeberg-tiny
     steps:
       - name: Check out main
         uses: actions/checkout@v4
