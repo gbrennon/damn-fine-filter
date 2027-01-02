@@ -9,7 +9,8 @@ repository version; `--version` and `--bump` are mutually exclusive.
 `devvit.json` has no app `version` property in the official
 `config-file.v1.json` schema. Its `$schema` property identifies the config
 schema; it is not a release version. The release version belongs in
-`package.json` and in the Devvit CLI `--version` argument.
+`package.json` and in the Devvit CLI `--version` argument. Workflows live in
+`.forgejo/workflows` and run on Codeberg's `codeberg-tiny` hosted runner.
 
 ## Release process
 
@@ -33,7 +34,7 @@ The workflow uses `devvit upload`, which creates an uploaded app version. It
 does not run `devvit publish`, which is the separate App Directory review
 submission flow.
 
-## GitHub secret setup
+## Codeberg secret setup
 
 Run the login flow locally and copy the complete token JSON:
 
@@ -42,9 +43,9 @@ npx devvit login --copy-paste
 cat ~/.devvit/token
 ```
 
-In GitHub, open **Settings -> Secrets and variables -> Actions -> New
-repository secret**, set the name to `DEVVIT_TOKEN`, and paste the token as the
-value. Never commit the token or print it in workflow logs.
+In the Codeberg repository, open **Settings -> Actions -> Secrets -> New
+secret**, set the name to `DEVVIT_TOKEN`, and paste the token as the value.
+Never commit the token or print it in workflow logs.
 
 Sources:
 
@@ -52,3 +53,4 @@ Sources:
 - [Devvit config schema](https://developers.reddit.com/schema/config-file.v1.json)
 - [Devvit upload version behavior](https://developers.reddit.com/apps/ai-declaration/)
 - [Devvit CI token example](https://developers.reddit.com/apps/trustsignal-rd)
+- [Codeberg Actions](https://docs.codeberg.org/ci/actions/)
