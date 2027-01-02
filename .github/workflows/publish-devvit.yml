@@ -1,4 +1,4 @@
-name: Publish Devvit release
+name: Upload Devvit release
 
 on:
   workflow_dispatch:
@@ -39,9 +39,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Devvit CLI
-        run: npm install --global @devvit/cli@0.15.9
-
       - name: Bump package version
         id: version
         env:
@@ -59,7 +56,7 @@ jobs:
           printf '%s' "$DEVVIT_TOKEN" > "$HOME/.devvit/token"
           chmod 600 "$HOME/.devvit/token"
 
-      - name: Publish exact package version
+      - name: Upload exact package version
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: npm run deploy -- --version "$VERSION"
