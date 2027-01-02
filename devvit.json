@@ -13,16 +13,31 @@
     "subreddit": {
       "rulesJson": {
         "type": "string",
-        "label": "Damn Fine Filter rules (JSON)",
+        "label": "Legacy rules JSON (migration only)",
         "defaultValue": "[]",
-        "helpText": "Enter the StoredRule[] JSON configuration. Changes to this setting are scoped to the installed subreddit.",
+        "helpText": "Imported once during app upgrade. Use the Configure Damn Fine Filter rules subreddit menu to create or edit rules; changes here do not affect runtime behavior.",
         "validationEndpoint": "/internal/settings/validate-rules"
       }
     }
   },
   "triggers": {
+    "onAppUpgrade": "/internal/triggers/app-upgrade",
     "onPostSubmit": "/internal/triggers/post-submit",
     "onPostUpdate": "/internal/triggers/post-update"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Configure Damn Fine Filter rules",
+        "description": "Edit moderator rules for this subreddit.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/configure-rules"
+      }
+    ]
+  },
+  "forms": {
+    "configureRules": "/internal/forms/configure-rules-submit"
   },
   "dev": {
     "subreddit": "damn_fine_filter_dev"

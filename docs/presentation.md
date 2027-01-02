@@ -18,9 +18,15 @@ Accepts a direct analysis request and presents the application response to the c
 
 Represents rule-configuration requests at the HTTP boundary.
 
+### `routes/ruleEditor.ts`
+
+Opens the moderator subreddit menu form, loads existing Redis rules, and saves
+dynamic add/edit/remove changes. The form is the canonical rule configuration
+surface; the legacy JSON setting exists only for one-time migration.
+
 ### `routes/settings.ts`
 
-Validates the JSON rule-array value submitted through Devvit Installation Settings.
+Validates the legacy JSON setting during the migration window.
 
 ### `routes/triggers.ts`
 
@@ -28,7 +34,8 @@ Receives Reddit lifecycle events and starts the corresponding application use ca
 
 ## Ownership boundary
 
-Presentation owns transport concerns: routes, request decoding, response encoding, settings validation, and event entrypoints. It does not define rule invariants, orchestrate the analysis workflow, or implement Reddit/storage/language capabilities.
+Presentation owns transport concerns: routes, request decoding, response encoding,
+dynamic rule editing, settings validation, and event entrypoints. It does not define rule invariants, orchestrate the analysis workflow, or implement Reddit/storage/language capabilities.
 
 [Previous: Infrastructure layer](infrastructure.md) · [Documentation index](README.md) · [Back to: Architecture overview](architecture.md)
 
