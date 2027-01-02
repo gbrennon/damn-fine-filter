@@ -21,6 +21,7 @@
     }
   },
   "triggers": {
+    "onAppUpgrade": "/internal/triggers/app-upgrade",
     "onPostSubmit": "/internal/triggers/post-submit",
     "onPostUpdate": "/internal/triggers/post-update"
   },
