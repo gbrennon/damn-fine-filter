@@ -11,7 +11,7 @@ Read these documents in order:
 3. [Domain layer](docs/domain.md) — rules, posts, matches, reactions, and domain errors.
 4. [Application layer](docs/application.md) — use cases, ports, DTOs, and test collaborators.
 5. [Infrastructure layer](docs/infrastructure.md) — Reddit, storage, and language capabilities.
-6. [Presentation layer](docs/presentation.md) — routes, events, settings validation, and composition.
+6. [Presentation layer](docs/presentation.md) — routes, events, dynamic rule editing, and composition.
 
 These documents describe what each module represents. They are intentionally independent of a particular UI or transport implementation.
 
