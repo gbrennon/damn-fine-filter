@@ -25,6 +25,20 @@
     "onPostSubmit": "/internal/triggers/post-submit",
     "onPostUpdate": "/internal/triggers/post-update"
   },
+  "menu": {
+    "items": [
+      {
+        "label": "Configure Damn Fine Filter rules",
+        "description": "Edit moderator rules for this subreddit.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/configure-rules"
+      }
+    ]
+  },
+  "forms": {
+    "configureRules": "/internal/forms/configure-rules-submit"
+  },
   "dev": {
     "subreddit": "damn_fine_filter_dev"
   }
