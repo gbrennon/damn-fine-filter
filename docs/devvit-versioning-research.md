@@ -10,7 +10,12 @@ repository version; `--version` and `--bump` are mutually exclusive.
 `config-file.v1.json` schema. Its `$schema` property identifies the config
 schema; it is not a release version. The release version belongs in
 `package.json` and in the Devvit CLI `--version` argument. Workflows live in
-`.forgejo/workflows` and run on Codeberg's `codeberg-tiny` hosted runner.
+`.forgejo/workflows` and run on Codeberg's `codeberg-small` hosted runner. The
+small runner provides 2 CPUs, 4 GB RAM, and a 5-minute runtime limit, which fits
+the install, test, build, and upload jobs better than the tiny runner. Enable
+Actions under the repository's **Settings -> Units -> Overview** before merging.
+Codeberg's hosted runners are subject to its public-repository, free/libre
+licensing, fair-use, and runtime-limit rules.
 
 ## Release process
 
@@ -54,3 +59,4 @@ Sources:
 - [Devvit upload version behavior](https://developers.reddit.com/apps/ai-declaration/)
 - [Devvit CI token example](https://developers.reddit.com/apps/trustsignal-rd)
 - [Codeberg Actions](https://docs.codeberg.org/ci/actions/)
+- [Codeberg hosted runner table](https://codeberg.org/actions/meta)
