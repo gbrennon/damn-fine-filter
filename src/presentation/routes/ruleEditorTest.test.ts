@@ -14,7 +14,10 @@ const storedRule = (identifier: string, displayName: string): StoredRule => ({
     shouldTranslateWhenLanguageDiffers: false,
   },
   postField: 'title',
-  matchActions: [{ type: 'report', config: { reason: 'Review this' } }],
+  matchActions: [
+    { type: 'report', config: { reason: 'Review this' } },
+    { type: 'flair', config: { flairId: 'needs-review' } },
+  ],
 });
 
 class FakeRepository implements RuleEditorRepository {
@@ -113,8 +116,11 @@ void test('prepopulates exact values for existing rules and includes an add grou
   assert.equal(payload.showForm.data[requiredFieldName(names, 'displayName')], 'Rule A');
   assert.equal(payload.showForm.data[requiredFieldName(names, 'expressionText')], 'spam');
   assert.deepEqual(payload.showForm.data[requiredFieldName(names, 'triggers')], ['new']);
-  assert.equal(payload.showForm.data[requiredFieldName(names, 'actionType')], 'report');
+  assert.deepEqual(payload.showForm.data[requiredFieldName(names, 'postField')], ['title']);
+  assert.deepEqual(payload.showForm.data[requiredFieldName(names, 'actionType')], ['report']);
   assert.equal(payload.showForm.data[requiredFieldName(names, 'actionReason')], 'Review this');
+  assert.deepEqual(payload.showForm.data[`${requiredFieldName(names, 'actionType')}_1`], ['flair']);
+  assert.equal(payload.showForm.data[`${requiredFieldName(names, 'flairId')}_1`], 'needs-review');
 });
 
 void test('edits existing values, adds a rule, removes an existing rule, and preserves order', async () => {

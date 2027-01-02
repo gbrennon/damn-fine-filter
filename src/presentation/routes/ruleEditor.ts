@@ -181,7 +181,7 @@ export class RuleEditorRoute {
       authoredLanguage: rule?.expression.authoredLanguage ?? 'en',
       targetLanguage: rule?.expression.targetLanguage ?? 'en',
       shouldTranslateWhenLanguageDiffers: rule?.expression.shouldTranslateWhenLanguageDiffers ?? false,
-      postField: rule?.postField ?? 'title',
+      postField: [rule?.postField ?? 'title'],
       triggers: rule?.activation.enabledTriggers ?? ['new'],
       isEnabled: rule?.activation.isEnabled ?? true,
       remove: false,
@@ -202,7 +202,7 @@ export class RuleEditorRoute {
         const name = `${prefix}${fieldName}`;
         data[name] =
           field === 'actionType'
-            ? action?.type ?? 'report'
+            ? [action?.type ?? 'report']
             : field === 'actionReason'
               ? action?.config.reason ?? ''
               : action?.config.flairId ?? '';
