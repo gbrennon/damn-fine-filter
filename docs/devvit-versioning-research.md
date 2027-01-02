@@ -6,20 +6,49 @@ the latest uploaded version, and otherwise applies a patch bump. Use
 `devvit upload --version <version>` when the uploaded version must match the
 repository version; `--version` and `--bump` are mutually exclusive.
 
-This repository therefore uses a manually triggered GitHub Actions workflow to:
+`devvit.json` has no app `version` property in the official
+`config-file.v1.json` schema. Its `$schema` property identifies the config
+schema; it is not a release version. The release version belongs in
+`package.json` and in the Devvit CLI `--version` argument.
 
-1. bump `package.json` and `package-lock.json` with `npm version`;
-2. upload the exact resulting version with `npm run deploy -- --version`;
-3. commit the package files back to `main` only after the upload succeeds.
+## Release process
+
+1. Create a branch named `release/vX.Y.Z` and set both package files to `X.Y.Z`.
+2. Open a pull request into `main`. `ci.yml` runs typecheck, lint, unit tests,
+   and the build. Release branches also fail when the branch version differs
+   from `package.json`.
+3. Same-repository pull requests run `devvit whoami` as a read-only token
+   preflight. Fork pull requests skip this secret-backed check.
+4. After a release pull request merges, CI validates the version again and runs
+   `npm run deploy -- --version X.Y.Z`, which uploads that exact version.
+5. After a successful upload, CI adds a dated entry to `CHANGELOG.md` and
+   commits it to `main`.
 
 The CLI is pinned as the project's `devvit` devDependency so CI uses the same
-binary as local development. The workflow is manual rather than `push`-triggered
-so its commit cannot trigger itself repeatedly. It serializes releases and
-requires the `DEVVIT_TOKEN` repository secret, containing the token created by
-`devvit login`.
+binary as local development. The `DEVVIT_TOKEN` repository secret contains the
+JSON token created by `devvit login`. The release job is triggered only by a
+merged release-branch pull request, not by arbitrary pushes to `main`.
+
+The workflow uses `devvit upload`, which creates an uploaded app version. It
+does not run `devvit publish`, which is the separate App Directory review
+submission flow.
+
+## GitHub secret setup
+
+Run the login flow locally and copy the complete token JSON:
+
+```bash
+npx devvit login --copy-paste
+cat ~/.devvit/token
+```
+
+In GitHub, open **Settings -> Secrets and variables -> Actions -> New
+repository secret**, set the name to `DEVVIT_TOKEN`, and paste the token as the
+value. Never commit the token or print it in workflow logs.
 
 Sources:
 
 - [Devvit CLI](https://developers.reddit.com/docs/guides/tools/devvit_cli)
+- [Devvit config schema](https://developers.reddit.com/schema/config-file.v1.json)
 - [Devvit upload version behavior](https://developers.reddit.com/apps/ai-declaration/)
 - [Devvit CI token example](https://developers.reddit.com/apps/trustsignal-rd)
